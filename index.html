@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>The Root — PLA 초등 독해</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#16a34a;--green2:#4ade80;--green3:#dcfce7;
+  --blue:#2563eb;--blue2:#93c5fd;--blue3:#dbeafe;
+  --gold:#d4a843;--gold2:#fcd34d;
+  --dark:#0f2d0f;--navy:#0c1f3f;
+  --bg:#f0fdf4;--white:#fff;
+}
+html,body{height:100%;width:100%;overflow:hidden;background:#f0fdf4;font-family:'Apple SD Gothic Neo','Malgun Gothic',Arial,sans-serif;}
+
+/* ── PW overlay ── */
+#pw-overlay{position:fixed;inset:0;z-index:9999;background:var(--dark);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+#pw-overlay .pw-inner{padding:40px 28px;max-width:340px;width:90%}
+#pw-overlay .pw-logo{font-size:48px;font-weight:900;font-style:italic;color:var(--green2);line-height:1;margin-bottom:4px}
+#pw-overlay .pw-title{font-size:28px;font-weight:900;color:#fff;margin-bottom:20px}
+#pw-overlay .pw-label{font-size:13px;color:rgba(255,255,255,.4);margin-bottom:12px}
+#pw-overlay input{width:100%;padding:13px;background:rgba(255,255,255,.08);border:1px solid rgba(134,239,172,.3);border-radius:10px;color:#fff;font-size:16px;text-align:center;letter-spacing:4px;outline:none;margin-bottom:10px}
+#pw-overlay button{width:100%;padding:13px;background:rgba(134,239,172,.2);border:1px solid rgba(134,239,172,.4);border-radius:10px;color:var(--green2);font-size:14px;font-weight:700;cursor:pointer;letter-spacing:2px}
+#pw-error{display:none;margin-top:10px;font-size:13px;color:#ef4444}
+
+/* ── APP ── */
+#app{position:fixed;inset:0;display:none;flex-direction:column;}
+
+/* ── TOPBAR ── */
+#topbar{
+  flex-shrink:0;height:44px;
+  background:var(--dark);
+  display:flex;align-items:center;
+  padding:0 10px;gap:0;
+  overflow-x:auto;scrollbar-width:none;
+  border-bottom:2px solid rgba(134,239,172,.2);
+}
+#topbar::-webkit-scrollbar{display:none}
+.tb-brand{
+  font-size:14px;font-weight:900;font-style:italic;
+  color:var(--green2);padding-right:10px;
+  border-right:1px solid rgba(255,255,255,.15);
+  margin-right:4px;white-space:nowrap;flex-shrink:0;
+}
+.tb-ch{
+  background:none;border:none;
+  color:rgba(255,255,255,.45);font-size:12px;
+  padding:0 8px;height:44px;
+  cursor:pointer;white-space:nowrap;flex-shrink:0;
+  border-bottom:2px solid transparent;
+  -webkit-tap-highlight-color:transparent;
+}
+.tb-ch.on{color:var(--green2);border-bottom-color:var(--green2);}
+
+/* ── STAGE ── */
+#stage{flex:1;overflow:hidden;position:relative;}
+
+/* ── PAGES ── */
+.pg{
+  position:absolute;top:0;left:0;
+  width:100%;height:100%;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  transform:translateX(100%);
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;
+  padding:72px 0 64px;
+}
+.pg.s-cover{background:var(--dark);padding:0;}
+.pg.s-concept{background:#fff;}
+.pg.s-intro{background:var(--bg);}
+.pg.s-practice{background:#fff;}
+.pg.s-quiz{background:var(--bg);}
+.pg.s-ch-open{background:var(--dark);}
+.pg.s-dark{background:var(--navy);}
+.pg.s-back{background:var(--dark);}
+
+/* ── NAV BAR ── */
+#nav-bar{
+  flex-shrink:0;height:52px;
+  background:var(--dark);
+  border-top:1px solid rgba(134,239,172,.15);
+  display:flex;align-items:center;
+  justify-content:space-between;
+  padding:0 16px;gap:10px;
+}
+.nb{
+  background:rgba(134,239,172,.12);
+  border:1px solid rgba(134,239,172,.3);
+  color:var(--green2);
+  width:44px;height:36px;border-radius:20px;
+  font-size:16px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;
+  -webkit-tap-highlight-color:transparent;user-select:none;
+}
+.nb:active{background:rgba(134,239,172,.3);}
+#slide-info{
+  font-size:12px;color:rgba(255,255,255,.4);
+  text-align:center;flex:1;
+  font-family:'Courier New',monospace;
+}
+#score-pill{
+  background:rgba(134,239,172,.08);
+  border:1px solid rgba(134,239,172,.2);
+  border-radius:14px;padding:4px 10px;
+  font-size:12px;color:var(--green2);
+  cursor:pointer;flex-shrink:0;
+  font-family:'Courier New',monospace;
+}
+#pbar{
+  position:absolute;bottom:52px;left:0;
+  height:3px;background:var(--green2);
+  transition:width .2s;width:1%;z-index:10;
+}
+
+/* ═══════════════════════
+   슬라이드 공통 스타일
+═══════════════════════ */
+.r-eyebrow{
+  font-size:11px;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;color:rgba(0,0,0,.3);
+  margin-bottom:6px;padding:0 20px;
+}
+.r-h2{
+  font-size:clamp(18px,4vw,26px);font-weight:900;
+  color:#0a0a0f;line-height:1.2;
+  margin-bottom:14px;padding:0 20px;
+}
+.r-h2 em{color:var(--green);font-style:italic;}
+
+/* 커버 */
+.root-cover-inner{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  min-height:100%;padding:60px 28px;text-align:center;
+}
+.rc-badge{
+  display:inline-block;
+  background:rgba(134,239,172,.15);
+  border:1px solid rgba(134,239,172,.3);
+  color:var(--green2);
+  font-size:11px;letter-spacing:3px;
+  padding:6px 16px;border-radius:20px;margin-bottom:20px;
+}
+.rc-title{
+  font-size:clamp(52px,12vw,88px);
+  font-weight:900;font-style:italic;
+  color:#fff;line-height:.9;margin-bottom:16px;
+}
+.rc-title em{color:var(--green2);}
+.rc-sub{font-size:16px;color:rgba(255,255,255,.5);margin-bottom:24px;}
+.rc-divider{width:40px;height:3px;background:var(--green2);border-radius:2px;margin:0 auto 24px;}
+.rc-chapters{
+  display:flex;flex-wrap:wrap;gap:8px;
+  justify-content:center;margin-bottom:24px;
+}
+.rc-chapters span{
+  background:rgba(134,239,172,.1);
+  border:1px solid rgba(134,239,172,.25);
+  color:rgba(255,255,255,.6);
+  font-size:12px;padding:4px 12px;border-radius:14px;
+}
+.rc-foot{font-size:12px;color:rgba(255,255,255,.25);letter-spacing:1px;}
+
+/* 챕터 오프너 */
+.cho-wrap{
+  display:flex;flex-direction:column;
+  justify-content:flex-end;
+  min-height:100%;padding:40px 28px 32px;
+  position:relative;z-index:2;
+}
+.cho-badge{
+  display:inline-block;
+  background:rgba(134,239,172,.15);border:1px solid rgba(134,239,172,.3);
+  color:var(--green2);font-size:11px;letter-spacing:3px;
+  padding:4px 12px;border-radius:14px;
+  margin-bottom:12px;width:fit-content;
+}
+.cho-num{
+  position:absolute;right:-10px;top:-20px;
+  font-size:140px;font-weight:900;font-style:italic;
+  color:#fff;opacity:.06;pointer-events:none;line-height:1;
+  font-family:Georgia,serif;
+}
+.cho-title{
+  font-size:clamp(28px,6vw,44px);
+  font-weight:900;font-style:italic;color:#fff;
+  line-height:1;margin-bottom:8px;
+  font-family:Georgia,serif;
+}
+.cho-title em{color:var(--green2);}
+.cho-sub{font-size:14px;color:rgba(255,255,255,.5);margin-bottom:14px;}
+.cho-bar{width:36px;height:3px;background:var(--green2);border-radius:2px;margin-bottom:14px;}
+.cho-desc{font-size:14px;color:rgba(255,255,255,.55);line-height:1.7;}
+
+/* 콘텐츠 박스들 */
+.r-box{
+  background:#f0fdf4;border-radius:10px;padding:14px 16px;
+  margin:0 16px 12px;font-size:14px;line-height:1.75;
+}
+.r-box-title{font-size:12px;font-weight:700;color:var(--green);margin-bottom:6px;letter-spacing:1px;text-transform:uppercase;}
+
+.r-key-box{
+  background:var(--green3);border-left:3px solid var(--green);
+  border-radius:0 10px 10px 0;padding:12px 16px;
+  margin:0 16px 12px;display:flex;gap:10px;align-items:flex-start;
+  font-size:14px;color:#166534;line-height:1.65;
+}
+.r-key-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.r-key-box em{font-style:italic;color:var(--green);}
+
+.r-tip-box{
+  background:var(--green3);border-left:3px solid var(--green);
+  border-radius:0 8px 8px 0;padding:10px 14px;
+  margin:0 16px 12px;font-size:13px;color:#166534;line-height:1.6;
+}
+
+/* 비교 레이아웃 */
+.r-compare{display:flex;gap:8px;align-items:stretch;margin:0 16px 12px;}
+.r-compare-col{
+  flex:1;background:#fff;border-radius:10px;
+  padding:14px;border:1px solid #e5e7eb;
+}
+.r-compare-col.bad{border-top:3px solid #ef4444;}
+.r-compare-col.good{border-top:3px solid var(--green);}
+.r-compare-label{
+  font-size:12px;font-weight:700;margin-bottom:8px;
+}
+.bad-label{color:#ef4444;}
+.good-label{color:var(--green);}
+.r-compare-text{
+  font-size:14px;line-height:1.9;color:#333;margin-bottom:8px;
+}
+.r-compare-note{
+  font-size:12px;color:#888;background:#f9f9f9;
+  border-radius:6px;padding:6px 10px;
+}
+.r-compare-arrow{
+  flex-shrink:0;font-size:20px;color:rgba(0,0,0,.2);
+  display:flex;align-items:center;
+}
+
+/* 대명사 카드 그리드 */
+.r-pron-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:10px;margin:0 16px 12px;
+}
+.r-pron-card{
+  background:#fff;border-radius:10px;padding:14px;
+  border:1px solid #e5e7eb;
+}
+.r-pron-en{
+  font-size:28px;font-weight:900;font-style:italic;
+  color:#0a0a0f;line-height:1;margin-bottom:2px;
+  font-family:Georgia,serif;
+}
+.r-pron-kr{font-size:13px;color:#888;margin-bottom:4px;}
+.r-pron-desc{
+  font-size:11px;font-weight:700;color:var(--green);
+  background:var(--green3);padding:2px 8px;border-radius:8px;
+  display:inline-block;margin-bottom:8px;
+}
+.r-pron-ex{font-size:12px;color:#555;line-height:1.6;}
+
+/* 지문 박스 */
+.r-passage{
+  background:#fff;border:1px solid #e5e7eb;border-radius:10px;
+  padding:16px;margin:0 16px 12px;font-size:14px;
+  line-height:1.9;color:#333;
+}
+.r-passage p{margin-bottom:6px;}
+.r-passage p:last-child{margin-bottom:0;}
+
+/* 하이라이트 */
+.r-hl-b{background:#dbeafe;color:#1e40af;border-radius:3px;padding:1px 4px;font-weight:700;}
+.r-hl-p{background:#fae8ff;color:#7e22ce;border-radius:3px;padding:1px 4px;font-weight:700;}
+.r-hl-g{background:#dcfce7;color:#166534;border-radius:3px;padding:1px 4px;font-weight:700;}
+.r-hl-o{background:#ffedd5;color:#c2410c;border-radius:3px;padding:1px 4px;font-weight:700;}
+.r-hl-y{background:#fef9c3;color:#854d0e;border-radius:3px;padding:1px 4px;font-weight:700;}
+.r-circle{
+  outline:2px solid currentColor;outline-offset:1px;border-radius:20px;
+}
+
+/* 정답 확인 */
+.r-answer-reveal{
+  background:var(--navy);border-radius:10px;
+  padding:14px 16px;margin:0 16px 12px;
+}
+.r-ar-title{font-size:12px;font-weight:700;color:var(--green2);margin-bottom:8px;}
+.r-ar-row{
+  font-size:13px;color:rgba(255,255,255,.7);
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:4px;
+}
+.r-ar-row:last-child{margin-bottom:0;}
+
+/* 소개 박스 */
+.r-intro-box{
+  background:var(--navy);border-radius:10px;
+  padding:14px 16px;margin:0 16px 12px;
+}
+.r-intro-q{font-size:13px;color:rgba(255,255,255,.6);margin-bottom:8px;}
+.r-speech{
+  background:rgba(255,255,255,.06);border-radius:8px;
+  padding:10px 14px;font-size:14px;color:#fff;
+  font-style:italic;border-left:3px solid var(--green2);
+}
+.r-answer-box{
+  background:#fff;border-radius:10px;padding:14px 16px;
+  margin:0 16px 12px;border:1px solid var(--green3);
+}
+.r-answer-label{font-size:13px;font-weight:700;color:var(--green);margin-bottom:10px;}
+.r-answer-items{display:flex;flex-direction:column;gap:8px;}
+.r-item{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#444;line-height:1.6;}
+.r-num{
+  background:var(--green);color:#fff;
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px;
+}
+.r-next-box{
+  background:rgba(134,239,172,.1);border:1px solid rgba(134,239,172,.25);
+  border-radius:10px;padding:12px 16px;margin:0 16px 12px;
+  font-size:13px;color:#166534;text-align:center;
+}
+
+/* 문제 박스 */
+.r-qblock{
+  background:#fff;border-radius:10px;overflow:hidden;
+  margin:0 16px 12px;border:1px solid #e5e7eb;
+}
+.r-qstem{
+  padding:12px 14px;font-size:14px;font-weight:600;
+  color:#0a0a0f;border-bottom:1px solid #e5e7eb;
+  background:#f9fafb;line-height:1.5;
+}
+.r-opts{display:grid;grid-template-columns:1fr 1fr;}
+.r-opt{
+  padding:10px 12px;font-size:13px;color:#444;
+  border-right:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;
+  cursor:pointer;line-height:1.5;
+  -webkit-tap-highlight-color:transparent;
+  transition:background .15s;
+}
+.r-opt:nth-child(even){border-right:none;}
+.r-opt:nth-last-child(-n+2){border-bottom:none;}
+.r-opt:active{background:#f0fdf4;}
+.r-opt.ok{background:#dcfce7;color:#166534;font-weight:700;}
+.r-opt.no{background:#fee2e2;color:#991b1b;text-decoration:line-through;}
+.r-opt.dim{color:#ccc;}
+.r-exp{
+  display:none;padding:12px 14px;font-size:13px;
+  color:#166534;background:var(--green3);line-height:1.65;
+  border-top:1px solid #bbf7d0;
+}
+.r-exp.show{display:block;}
+
+/* 연결 아이템 */
+.r-connect-grid{
+  display:flex;flex-direction:column;gap:8px;
+  margin:0 16px 12px;
+}
+.r-conn-item{
+  background:#fff;border-radius:10px;padding:12px 14px;
+  border:1px solid #e5e7eb;
+  display:flex;align-items:center;gap:10px;
+}
+.r-conn-arrow{font-size:16px;color:rgba(0,0,0,.3);}
+
+/* 단락 시각화 */
+.r-para-box{
+  background:#fff;border-radius:10px;
+  overflow:hidden;margin:0 16px 12px;
+  border:1px solid #e5e7eb;
+}
+.r-para-head{
+  background:var(--green);color:#fff;
+  padding:8px 14px;font-size:12px;font-weight:700;
+  letter-spacing:1px;
+}
+.r-para-body{padding:14px;}
+.r-para-main{
+  background:var(--green3);border-radius:8px;
+  padding:10px 12px;font-size:14px;color:#166534;
+  font-weight:700;margin-bottom:8px;
+  border-left:3px solid var(--green);
+}
+.r-para-subs{display:flex;flex-direction:column;gap:6px;}
+.r-para-sub{
+  background:#f9fafb;border-radius:8px;
+  padding:8px 12px;font-size:13px;color:#555;
+  border-left:3px solid #e5e7eb;
+}
+
+/* 연결어 카드 */
+.r-conn-cards{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:10px;margin:0 16px 12px;
+}
+.r-conn-card{
+  background:#fff;border-radius:10px;
+  padding:14px;border:1px solid #e5e7eb;
+}
+.r-conn-word{
+  font-size:22px;font-weight:900;font-style:italic;
+  margin-bottom:4px;font-family:Georgia,serif;
+}
+.r-conn-kr{font-size:13px;color:#888;margin-bottom:6px;}
+.r-conn-dir{
+  font-size:11px;font-weight:700;
+  padding:2px 8px;border-radius:8px;
+  display:inline-block;margin-bottom:8px;
+}
+.r-conn-ex{font-size:12px;color:#555;line-height:1.6;}
+
+/* 방향 다이어그램 */
+.r-dir-box{
+  display:flex;align-items:center;gap:8px;
+  margin:0 16px 10px;
+  background:#fff;border-radius:10px;padding:12px 14px;
+  border:1px solid #e5e7eb;
+}
+.r-dir-left{flex:1;font-size:13px;color:#555;line-height:1.6;}
+.r-dir-icon{font-size:24px;flex-shrink:0;}
+.r-dir-right{flex:1;font-size:13px;color:#555;line-height:1.6;}
+
+/* 마스터 표 */
+.r-master-table{
+  width:100%;border-collapse:collapse;
+  margin:0 0 12px;font-size:13px;
+  background:#fff;
+}
+.r-master-table th{
+  padding:9px 12px;text-align:left;
+  font-weight:700;font-size:12px;
+  background:#f3f4f6;
+}
+.r-master-table td{
+  padding:9px 12px;border-top:1px solid #f3f4f6;
+  color:#444;line-height:1.5;vertical-align:top;
+}
+.r-table-wrap{
+  margin:0 16px 12px;border-radius:10px;
+  overflow:hidden;border:1px solid #e5e7eb;
+}
+
+/* Bridge 예고 */
+.r-bridge-box{
+  background:var(--navy);border-radius:10px;
+  padding:16px;margin:0 16px 12px;
+}
+.r-bb-title{
+  font-size:12px;font-weight:700;letter-spacing:2px;
+  color:rgba(147,197,253,.6);text-transform:uppercase;margin-bottom:10px;
+}
+.r-bb-row{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:8px;font-size:13px;flex-wrap:wrap;
+}
+.r-bb-from{color:rgba(255,255,255,.5);}
+.r-bb-arr{color:rgba(147,197,253,.4);font-size:14px;}
+.r-bb-to{color:#93c5fd;font-weight:700;}
+
+/* 체크리스트 */
+.r-checklist{
+  list-style:none;display:flex;flex-direction:column;gap:6px;
+  margin:0 16px 12px;
+}
+.r-checklist li{
+  background:#fff;border-radius:8px;padding:10px 14px;
+  font-size:14px;color:#333;
+  border:1px solid #e5e7eb;display:flex;gap:10px;line-height:1.5;
+}
+.r-check-icon{flex-shrink:0;color:var(--green);}
+
+/* 반응형 */
+@media(max-width:480px){
+  .r-pron-grid,.r-conn-cards{grid-template-columns:1fr;}
+  .r-opts{grid-template-columns:1fr;}
+  .r-opt:nth-child(odd),.r-opt:nth-child(even){border-right:none;}
+  .r-opt:nth-last-child(-n+2){border-bottom:1px solid #e5e7eb;}
+  .r-opt:last-child{border-bottom:none;}
+  .r-compare{flex-direction:column;}
+  .r-compare-arrow{transform:rotate(90deg);align-self:center;}
+}
+</style>
+</head>
+<body>
+
+<div id="pw-overlay">
+  <div class="pw-inner">
+    <div class="pw-logo">The</div>
+    <div class="pw-title">Root 🌱</div>
+    <div class="pw-label">비밀번호를 입력하세요</div>
+    <input id="pw-input" type="password" placeholder="Password" autocomplete="off">
+    <button id="pw-btn">ENTER</button>
+    <div id="pw-error">비밀번호가 올바르지 않습니다</div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="topbar">
+    <div class="tb-brand">The Root</div>
+    <button class="tb-ch on" data-n="1">표지</button>
+    <button class="tb-ch" data-n="3">CH1 대명사</button>
+    <button class="tb-ch" data-n="9">CH2 선행사</button>
+    <button class="tb-ch" data-n="17">CH3 this</button>
+    <button class="tb-ch" data-n="25">CH4 연결어</button>
+    <button class="tb-ch" data-n="34">CH5 단락</button>
+    <button class="tb-ch" data-n="43">CH6 실전</button>
+  </div>
+
+  <div id="stage">
+
+<!-- ═══════ S01 표지 ═══════ -->
+<div class="pg s-cover" id="pg1">
+  <div class="root-cover-inner">
+    <div class="rc-badge">Phillips Leaders Academy · 초등 독해 교재</div>
+    <div class="rc-title">The<br><em>Root</em></div>
+    <div class="rc-sub">읽기의 씨앗 — 문장들이 서로 연결된다</div>
+    <div class="rc-divider"></div>
+    <div class="rc-chapters">
+      <span>CH1 대명사의 기원</span>
+      <span>CH2 선행사 찾기</span>
+      <span>CH3 this의 힘</span>
+      <span>CH4 연결어</span>
+      <span>CH5 단락의 개념</span>
+      <span>CH6 종합 실전</span>
+    </div>
+    <div class="rc-foot">60슬라이드 · 초등 4~6학년 · The Bridge로 이어지는 첫걸음</div>
+  </div>
+</div>
+
+<!-- ═══════ S02 소개 ═══════ -->
+<div class="pg s-intro" id="pg2">
+  <div class="r-eyebrow">The Root · 소개</div>
+  <div class="r-h2">이 교재는 무엇을 배우나요?</div>
+  <div class="r-intro-box">
+    <div class="r-intro-q">🤔 영어 지문을 읽다가 이런 경험 있어?</div>
+    <div class="r-speech">"he가 누구야?" / "it이 뭘 말하는 거지?" / "이 문장이 왜 여기 있지?"</div>
+  </div>
+  <div class="r-answer-box">
+    <div class="r-answer-label">✅ The Root가 해결해 줘!</div>
+    <div class="r-answer-items">
+      <div class="r-item"><span class="r-num">1</span><div><strong>대명사 추적:</strong> he/she/it/they/this — 이 단어들이 무엇을 가리키는지 찾는 법</div></div>
+      <div class="r-item"><span class="r-num">2</span><div><strong>연결어 이해:</strong> and/but/so/because — 문장들이 어떤 관계인지 파악하는 법</div></div>
+      <div class="r-item"><span class="r-num">3</span><div><strong>단락 읽기:</strong> 여러 문장이 모여 하나의 이야기를 만드는 법</div></div>
+    </div>
+  </div>
+  <div class="r-next-box">이것만 잘하면 → <strong>The Bridge(중등)</strong> → <strong>The Shift(수능)</strong> 로 쭉 연결돼!</div>
+</div>
+
+<!-- ═══════ CH1 오프너 ═══════ -->
+<div class="pg s-ch-open" id="pg3">
+  <div class="cho-num">1</div>
+  <div class="cho-wrap">
+    <div class="cho-badge">Chapter One</div>
+    <div class="cho-title">대명사의<br><em>기원</em></div>
+    <div class="cho-sub">왜 영어는 대명사를 쓸까?</div>
+    <div class="cho-bar"></div>
+    <div class="cho-desc">같은 이름을 계속 반복하면 어색해. 그래서 he/she/it/they 같은 짧은 단어로 대신 표현하는 거야. 이 단원에서는 대명사가 무엇을 가리키는지 추적하는 법을 배워!</div>
+  </div>
+</div>
+
+<!-- ═══════ S04 먼저 한국어로 ═══════ -->
+<div class="pg s-concept" id="pg4">
+  <div class="r-eyebrow">CH1 · 대명사의 기원</div>
+  <div class="r-h2">먼저 <em>한국어</em>로 생각해보자</div>
+  <div class="r-compare">
+    <div class="r-compare-col bad">
+      <div class="r-compare-label bad-label">😅 어색한 문장</div>
+      <div class="r-compare-text">
+        <strong>민수</strong>는 학교에 갔다.<br>
+        <strong>민수</strong>는 교실에 앉았다.<br>
+        <strong>민수</strong>는 점심을 먹었다.<br>
+        <strong>민수</strong>는 집에 왔다.
+      </div>
+      <div class="r-compare-note">같은 이름이 너무 반복돼!</div>
+    </div>
+    <div class="r-compare-arrow">→</div>
+    <div class="r-compare-col good">
+      <div class="r-compare-label good-label">😊 자연스러운 문장</div>
+      <div class="r-compare-text">
+        <strong>민수</strong>는 학교에 갔다.<br>
+        <span class="r-hl-b">그는</span> 교실에 앉았다.<br>
+        <span class="r-hl-b">그는</span> 점심을 먹었다.<br>
+        <span class="r-hl-b">그는</span> 집에 왔다.
+      </div>
+      <div class="r-compare-note">"그는" = 민수! 자연스러워.</div>
+    </div>
+  </div>
+  <div class="r-key-box">
+    <div class="r-key-icon">💡</div>
+    <div><strong>대명사</strong>란? 이미 나온 사람이나 사물의 이름을 <em>반복하지 않고</em> 대신 쓰는 짧은 단어야.<br>한국어: 그, 그녀, 그것, 그들 / 영어: he, she, it, they</div>
+  </div>
+</div>
+
+<!-- ═══════ S05 영어 대명사 4종 ═══════ -->
+<div class="pg s-concept" id="pg5">
+  <div class="r-eyebrow">CH1 · 대명사 4종류</div>
+  <div class="r-h2">영어 대명사 4종류 — 한국어와 나란히</div>
+  <div class="r-pron-grid">
+    <div class="r-pron-card" style="border-top:3px solid #3b82f6">
+      <div class="r-pron-en" style="color:#1e40af">he</div>
+      <div class="r-pron-kr">그 / 그는</div>
+      <div class="r-pron-desc">남자 1명</div>
+      <div class="r-pron-ex">Tom is kind. <span class="r-hl-b">He</span> helps everyone.</div>
+    </div>
+    <div class="r-pron-card" style="border-top:3px solid #ec4899">
+      <div class="r-pron-en" style="color:#9d174d">she</div>
+      <div class="r-pron-kr">그녀 / 그녀는</div>
+      <div class="r-pron-desc" style="background:#fae8ff;color:#7e22ce">여자 1명</div>
+      <div class="r-pron-ex">Emma loves dogs. <span class="r-hl-p">She</span> has three.</div>
+    </div>
+    <div class="r-pron-card" style="border-top:3px solid #22c55e">
+      <div class="r-pron-en" style="color:#166534">it</div>
+      <div class="r-pron-kr">그것 / 그것은</div>
+      <div class="r-pron-desc">사물·동물 1개</div>
+      <div class="r-pron-ex">I have a cat. <span class="r-hl-g">It</span> is very cute.</div>
+    </div>
+    <div class="r-pron-card" style="border-top:3px solid #d97706">
+      <div class="r-pron-en" style="color:#c2410c">they</div>
+      <div class="r-pron-kr">그들 / 그것들</div>
+      <div class="r-pron-desc" style="background:#ffedd5;color:#c2410c">여러 명·여러 개</div>
+      <div class="r-pron-ex">The birds fly. <span class="r-hl-o">They</span> migrate south.</div>
+    </div>
+  </div>
+  <div class="r-tip-box">💡 <strong>공식:</strong> 대명사를 만나면 → 바로 앞 문장에서 그것이 누구/무엇인지 찾아봐!</div>
+</div>
+
+<!-- ═══════ S06 추적 연습 ═══════ -->
+<div class="pg s-practice" id="pg6">
+  <div class="r-eyebrow">CH1 · 연습 활동</div>
+  <div class="r-h2">대명사 → 원래 단어 연결하기</div>
+  <div class="r-tip-box">💡 <span class="r-hl-b">파랑</span> <span class="r-hl-p">보라</span> <span class="r-hl-g">초록</span> 대명사가 각각 누구를 가리키는지 찾아봐!</div>
+  <div class="r-passage">
+    <p><strong>Jack</strong> is a student. <span class="r-hl-b">He</span> studies every day. <span class="r-hl-b">He</span> loves math.</p>
+    <p><strong>Ms. Park</strong> is our teacher. <span class="r-hl-p">She</span> is very kind. <span class="r-hl-p">She</span> explains things clearly.</p>
+    <p><strong>My dog</strong> is very playful. <span class="r-hl-g">It</span> runs fast. <span class="r-hl-g">It</span> loves to chase balls.</p>
+  </div>
+  <div class="r-answer-reveal">
+    <div class="r-ar-title">✅ 정답 확인</div>
+    <div class="r-ar-row"><span class="r-hl-b">He (×2)</span> → <strong style="color:#fff">Jack</strong></div>
+    <div class="r-ar-row"><span class="r-hl-p">She (×2)</span> → <strong style="color:#fff">Ms. Park</strong></div>
+    <div class="r-ar-row"><span class="r-hl-g">It (×2)</span> → <strong style="color:#fff">My dog</strong></div>
+  </div>
+</div>
+
+<!-- ═══════ S07 문제 1 ═══════ -->
+<div class="pg s-quiz" id="pg7">
+  <div class="r-eyebrow">CH1 · 문제 1</div>
+  <div class="r-h2">누구를 가리키는지 찾아봐!</div>
+  <div class="r-passage">
+    My brother <strong>Jake</strong> loves basketball. <span class="r-hl-b">He</span> plays every afternoon after school. Yesterday, <span class="r-hl-b">he</span> scored 20 points in the game.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q1.</strong> 밑줄 친 "He"가 가리키는 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q01')">① Jake의 농구공</div>
+      <div class="r-opt" onclick="chk(this,false,'q01')">② Jake의 학교</div>
+      <div class="r-opt" onclick="chk(this,true,'q01')">③ Jake (my brother)</div>
+      <div class="r-opt" onclick="chk(this,false,'q01')">④ 어제의 경기</div>
+    </div>
+    <div class="r-exp" id="q01">He = 앞에 나온 <strong>남자 1명</strong>을 받아. 앞 문장에서 소개된 남자는 <strong>Jake</strong>!</div>
+  </div>
+</div>
+
+<!-- ═══════ S08 문제 2 ═══════ -->
+<div class="pg s-quiz" id="pg8">
+  <div class="r-eyebrow">CH1 · 문제 2</div>
+  <div class="r-h2">it vs they 구분하기</div>
+  <div class="r-passage">
+    <p><strong>Penguins</strong> live in Antarctica. <span class="r-hl-o">(A)</span> cannot fly, but <span class="r-hl-o">(A)</span> are excellent swimmers.</p>
+    <p><strong>The ocean</strong> covers 71% of Earth. <span class="r-hl-g">(B)</span> is home to millions of species.</p>
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q2.</strong> (A)와 (B)에 들어갈 알맞은 대명사는?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q02')">① (A) It — (B) They</div>
+      <div class="r-opt" onclick="chk(this,false,'q02')">② (A) They — (B) They</div>
+      <div class="r-opt" onclick="chk(this,true,'q02')">③ (A) They — (B) It</div>
+      <div class="r-opt" onclick="chk(this,false,'q02')">④ (A) It — (B) It</div>
+    </div>
+    <div class="r-exp" id="q02">Penguins = 여러 마리 → <strong>They</strong>. The ocean = 사물 1개 → <strong>It</strong>. 단수/복수 구분이 핵심!</div>
+  </div>
+</div>
+
+<!-- ═══════ CH2 오프너 ═══════ -->
+<div class="pg s-ch-open" id="pg9">
+  <div class="cho-num">2</div>
+  <div class="cho-wrap">
+    <div class="cho-badge">Chapter Two</div>
+    <div class="cho-title">선행사<br><em>찾기</em></div>
+    <div class="cho-sub">대명사가 정확히 무엇을 받는지 알아보자</div>
+    <div class="cho-bar"></div>
+    <div class="cho-desc">대명사가 가리키는 원래 단어를 <strong>선행사(antecedent)</strong>라고 해. 선행사를 찾을 때는 수(단수/복수)와 의미를 함께 확인해야 해!</div>
+  </div>
+</div>
+
+<!-- ═══════ S10 선행사란? ═══════ -->
+<div class="pg s-concept" id="pg10">
+  <div class="r-eyebrow">CH2 · 선행사</div>
+  <div class="r-h2"><em>선행사</em>란 뭘까?</div>
+  <div class="r-key-box">
+    <div class="r-key-icon">📖</div>
+    <div><strong>선행사(antecedent)</strong> = 대명사가 받는 원래 단어.<br>"선행(先行)" = 먼저 나온다는 뜻. 대명사보다 먼저 등장해!</div>
+  </div>
+  <div class="r-passage">
+    <p>① <strong>The cat</strong> sat on the mat. <span class="r-hl-g">It</span> looked very comfortable.</p>
+    <p style="font-size:12px;color:#888;margin-bottom:8px">→ It의 선행사 = <strong>The cat</strong></p>
+    <p>② <strong>Tom and Jerry</strong> are cartoon characters. <span class="r-hl-o">They</span> have been friends since 1940.</p>
+    <p style="font-size:12px;color:#888;margin-bottom:8px">→ They의 선행사 = <strong>Tom and Jerry</strong></p>
+    <p>③ I met <strong>Dr. Lee</strong> yesterday. <span class="r-hl-p">She</span> is a famous doctor.</p>
+    <p style="font-size:12px;color:#888">→ She의 선행사 = <strong>Dr. Lee</strong></p>
+  </div>
+  <div class="r-tip-box">💡 <strong>선행사 찾기 2단계:</strong><br>① 수 확인 (단수→it/he/she, 복수→they)<br>② 의미 확인 (문맥에서 가장 자연스러운 것)</div>
+</div>
+
+<!-- ═══════ S11 두 후보 중 찾기 ═══════ -->
+<div class="pg s-concept" id="pg11">
+  <div class="r-eyebrow">CH2 · 심화</div>
+  <div class="r-h2">두 후보 중에서 고르기</div>
+  <div class="r-tip-box">💡 후보가 여러 개일 때는 <strong>수(단수/복수) + 의미</strong>로 좁혀!</div>
+  <div class="r-passage">
+    <p><strong>The teacher</strong> asked <strong>the students</strong> to sit down.<br>
+    <span class="r-hl-o">They</span> were very noisy.</p>
+    <p style="font-size:13px;color:#888;margin-top:4px">후보 A: the teacher (1명 = 단수)<br>후보 B: the students (여러 명 = 복수)<br>They = 복수 → <strong>the students!</strong></p>
+  </div>
+  <div class="r-passage">
+    <p><strong>The lion</strong> chased <strong>the deer</strong>.<br>
+    <span class="r-hl-g">It</span> ran very fast.</p>
+    <p style="font-size:13px;color:#888;margin-top:4px">후보 A: the lion (단수) / 후보 B: the deer (단수)<br>둘 다 단수라서 수로는 구분 불가!<br>→ 의미로 판단: 무엇이 빠르게 달렸을까? → 도망치는 <strong>the deer!</strong></p>
+  </div>
+</div>
+
+<!-- ═══════ S12 문제 3 ═══════ -->
+<div class="pg s-quiz" id="pg12">
+  <div class="r-eyebrow">CH2 · 문제 3</div>
+  <div class="r-h2">선행사를 찾아라!</div>
+  <div class="r-passage">
+    <strong>My sister</strong> gave <strong>me</strong> a birthday cake. <span class="r-hl-p">She</span> made it by herself.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q3.</strong> "She"의 선행사로 가장 적절한 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q03')">① me (나)</div>
+      <div class="r-opt" onclick="chk(this,true,'q03')">② My sister (내 여동생/언니)</div>
+      <div class="r-opt" onclick="chk(this,false,'q03')">③ birthday cake (케이크)</div>
+      <div class="r-opt" onclick="chk(this,false,'q03')">④ herself (그녀 자신)</div>
+    </div>
+    <div class="r-exp" id="q03">She = 여자 1명. 앞 문장에서 여자는 <strong>My sister</strong>! Me는 나(화자)이고, cake는 사물이야.</div>
+  </div>
+</div>
+
+<!-- ═══════ S13 문제 4 ═══════ -->
+<div class="pg s-quiz" id="pg13">
+  <div class="r-eyebrow">CH2 · 문제 4</div>
+  <div class="r-h2">선행사 찾기 심화</div>
+  <div class="r-passage">
+    <strong>Scientists</strong> have discovered a new planet. <span class="r-hl-o">They</span> named it "Kepler-452b". <span class="r-hl-g">It</span> is about 1.5 times larger than Earth.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q4.</strong> "They"와 "It"의 선행사를 올바르게 연결한 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q04')">① They→ planet, It→ scientists</div>
+      <div class="r-opt" onclick="chk(this,true,'q04')">② They→ scientists, It→ planet</div>
+      <div class="r-opt" onclick="chk(this,false,'q04')">③ They→ scientists, It→ Earth</div>
+      <div class="r-opt" onclick="chk(this,false,'q04')">④ They→ planet, It→ Earth</div>
+    </div>
+    <div class="r-exp" id="q04">They = 복수 → <strong>Scientists</strong> (여러 명). It = 단수 사물 → 방금 이름 붙인 <strong>planet "Kepler-452b"</strong>!</div>
+  </div>
+</div>
+
+<!-- ═══════ S14 문제 5 ═══════ -->
+<div class="pg s-quiz" id="pg14">
+  <div class="r-eyebrow">CH2 · 문제 5</div>
+  <div class="r-h2">선행사 찾기 — 더 긴 지문</div>
+  <div class="r-passage">
+    <strong>Coral reefs</strong> are beautiful underwater structures. <span class="r-hl-o">They</span> cover less than 1% of the ocean floor. However, <span class="r-hl-o">they</span> support 25% of all marine species. Unfortunately, <span class="r-hl-o">they</span> are now in danger because of climate change.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q5.</strong> 세 개의 "they"가 모두 가리키는 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q05')">① 해양 생물들</div>
+      <div class="r-opt" onclick="chk(this,false,'q05')">② 기후 변화</div>
+      <div class="r-opt" onclick="chk(this,true,'q05')">③ 산호초 (coral reefs)</div>
+      <div class="r-opt" onclick="chk(this,false,'q05')">④ 바다 밑바닥</div>
+    </div>
+    <div class="r-exp" id="q05">첫 문장에서 <strong>Coral reefs</strong>가 소개되고, 이후 they(×3)로 계속 받아. 글 전체가 산호초에 관한 내용이야!</div>
+  </div>
+</div>
+
+<!-- ═══════ S15 they 연속 추적 ═══════ -->
+<div class="pg s-practice" id="pg15">
+  <div class="r-eyebrow">CH2 · 연습</div>
+  <div class="r-h2">대명사 연속 추적 연습</div>
+  <div class="r-tip-box">💡 지문을 읽으면서 모든 대명사에 표시하고 선행사를 찾아봐!</div>
+  <div class="r-passage">
+    <p><strong>Elephants</strong> are the largest land animals. <span class="r-hl-o">They</span> can weigh up to 6 tons. <span class="r-hl-o">They</span> live in Africa and Asia. <span class="r-hl-o">They</span> are intelligent animals — <span class="r-hl-o">they</span> can even recognize <span class="r-hl-p">themselves</span> in a mirror.</p>
+  </div>
+  <div class="r-answer-reveal">
+    <div class="r-ar-title">✅ 분석</div>
+    <div class="r-ar-row"><span class="r-hl-o">They (×4)</span> → <strong style="color:#fff">Elephants (코끼리들)</strong></div>
+    <div class="r-ar-row"><span class="r-hl-p">themselves</span> → <strong style="color:#fff">themselves = 그들 자신 (재귀대명사)</strong></div>
+    <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:8px">✨ 하나의 선행사가 글 내내 여러 번 대명사로 받힌다는 걸 잊지 마!</div>
+  </div>
+</div>
+
+<!-- ═══════ S16 CH2 체크리스트 ═══════ -->
+<div class="pg s-dark" id="pg16">
+  <div style="padding:24px 20px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:3px;color:rgba(134,239,172,.5);text-transform:uppercase;margin-bottom:8px">CH2 · 체크리스트</div>
+    <div style="font-size:22px;font-weight:900;color:#fff;margin-bottom:16px">선행사 찾기 완전 정복!</div>
+    <ul class="r-checklist">
+      <li><span class="r-check-icon">✅</span>대명사를 만나면 → 바로 앞 문장 확인</li>
+      <li><span class="r-check-icon">✅</span>단수(he/she/it)인지 복수(they)인지 먼저 확인</li>
+      <li><span class="r-check-icon">✅</span>후보가 여러 개면 → 의미로 최종 결정</li>
+      <li><span class="r-check-icon">✅</span>하나의 선행사가 글 내내 반복될 수 있어</li>
+      <li><span class="r-check-icon">🌱</span>→ CH3에서: "this"라는 특별한 대명사를 배울 거야!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════ CH3 오프너 ═══════ -->
+<div class="pg s-ch-open" id="pg17">
+  <div class="cho-num">3</div>
+  <div class="cho-wrap">
+    <div class="cho-badge">Chapter Three</div>
+    <div class="cho-title">this의<br><em>힘</em></div>
+    <div class="cho-sub">앞 문장 전체를 받는 특별한 단어</div>
+    <div class="cho-bar"></div>
+    <div class="cho-desc">"this"는 he/she/it/they와 다르게 <strong>앞 문장 전체</strong>를 받을 수 있어. 이 작은 단어가 The Shift의 핵심 개념인 "Shell Noun"의 씨앗이 된단다!</div>
+  </div>
+</div>
+
+<!-- ═══════ S18 this란? ═══════ -->
+<div class="pg s-concept" id="pg18">
+  <div class="r-eyebrow">CH3 · this의 역할</div>
+  <div class="r-h2">"this"는 <em>특별해</em></div>
+  <div class="r-compare">
+    <div class="r-compare-col bad" style="border-top-color:#6366f1">
+      <div class="r-compare-label" style="color:#6366f1">it (사물 하나)</div>
+      <div class="r-compare-text" style="font-size:13px">
+        I have a dog.<br>
+        <span class="r-hl-g">It</span> is very cute.<br><br>
+        <span style="font-size:12px;color:#888">"It" = "a dog" 하나를 받아</span>
+      </div>
+    </div>
+    <div class="r-compare-arrow">vs</div>
+    <div class="r-compare-col good" style="border-top-color:#8b5cf6">
+      <div class="r-compare-label" style="color:#8b5cf6">this (문장 전체)</div>
+      <div class="r-compare-text" style="font-size:13px">
+        Dogs can swim.<br>
+        <span class="r-hl-b">This</span> surprises many people.<br><br>
+        <span style="font-size:12px;color:#888">"This" = "개가 수영할 수 있다는 사실" 전체!</span>
+      </div>
+    </div>
+  </div>
+  <div class="r-key-box">
+    <div class="r-key-icon">💡</div>
+    <div><strong>this의 두 가지 역할:</strong><br>
+    ① 가까이 있는 사물 하나: "This is my book."<br>
+    ② <em>앞 문장 전체의 내용</em>: "Dogs can swim. <strong>This</strong> is amazing."</div>
+  </div>
+</div>
+
+<!-- ═══════ S19 this 연습 ═══════ -->
+<div class="pg s-practice" id="pg19">
+  <div class="r-eyebrow">CH3 · this 연습</div>
+  <div class="r-h2">this가 무엇을 받는지 찾기</div>
+  <div class="r-tip-box">💡 "this"가 나오면 바로 앞 문장 전체를 읽어봐!</div>
+  <div class="r-passage">
+    <p>① Penguins cannot fly. <span class="r-hl-b">This</span> surprises many people.</p>
+    <p style="font-size:12px;color:#888;margin-bottom:10px">→ This = <strong>펭귄이 날 수 없다는 사실</strong></p>
+    <p>② The sun is 149 million km away from Earth. <span class="r-hl-b">This</span> is a very long distance.</p>
+    <p style="font-size:12px;color:#888;margin-bottom:10px">→ This = <strong>태양이 지구에서 1억 4900만 km 떨어져 있다는 사실</strong></p>
+    <p>③ Honey never expires. <span class="r-hl-b">This</span> is because it has very low water content.</p>
+    <p style="font-size:12px;color:#888">→ This = <strong>꿀이 절대 상하지 않는다는 사실</strong></p>
+  </div>
+</div>
+
+<!-- ═══════ S20 this + 명사 ═══════ -->
+<div class="pg s-concept" id="pg20">
+  <div class="r-eyebrow">CH3 · this + 명사</div>
+  <div class="r-h2">"this" 다음에 <em>명사</em>를 붙이면?</div>
+  <div class="r-key-box">
+    <div class="r-key-icon">🚀</div>
+    <div>this + 명사 = 앞 내용을 포장 + 평가 추가!<br><span style="font-size:12px;opacity:.8">나중에 The Bridge/Shift에서 아주 중요해질 기술이야.</span></div>
+  </div>
+  <div class="r-connect-grid">
+    <div class="r-conn-item">
+      <div style="flex:1;font-size:13px;color:#555">Penguins cannot fly.</div>
+      <div class="r-conn-arrow">→</div>
+      <div style="flex:1;font-size:13px"><span class="r-hl-b">This fact</span> surprises people. <span style="font-size:11px;color:#888">(중립)</span></div>
+    </div>
+    <div class="r-conn-item">
+      <div style="flex:1;font-size:13px;color:#555">Penguins cannot fly.</div>
+      <div class="r-conn-arrow">→</div>
+      <div style="flex:1;font-size:13px"><span class="r-hl-b">This amazing ability</span> to swim instead surprises people. <span style="font-size:11px;color:#888">(긍정)</span></div>
+    </div>
+    <div class="r-conn-item">
+      <div style="flex:1;font-size:13px;color:#555">Penguins cannot fly.</div>
+      <div class="r-conn-arrow">→</div>
+      <div style="flex:1;font-size:13px"><span class="r-hl-b">This limitation</span> makes penguins vulnerable on land. <span style="font-size:11px;color:#888">(부정)</span></div>
+    </div>
+  </div>
+  <div class="r-bridge-box">
+    <div class="r-bb-title">→ The Bridge / The Shift 연결</div>
+    <div class="r-bb-row"><span class="r-bb-from">this fact / idea</span><span class="r-bb-arr">→</span><span class="r-bb-to">this finding / assumption / paradox</span></div>
+  </div>
+</div>
+
+<!-- ═══════ S21 문제 6 ═══════ -->
+<div class="pg s-quiz" id="pg21">
+  <div class="r-eyebrow">CH3 · 문제 6</div>
+  <div class="r-h2">this가 뭘 가리키는지!</div>
+  <div class="r-passage">
+    Some octopuses can change their color in less than a second. <span class="r-hl-b">This</span> helps them hide from predators.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q6.</strong> "This"가 가리키는 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q06')">① 천적 (predators)</div>
+      <div class="r-opt" onclick="chk(this,false,'q06')">② 문어의 몸</div>
+      <div class="r-opt" onclick="chk(this,true,'q06')">③ 문어가 1초 안에 색깔을 바꿀 수 있다는 사실</div>
+      <div class="r-opt" onclick="chk(this,false,'q06')">④ 숨는 행동</div>
+    </div>
+    <div class="r-exp" id="q06">This = 바로 앞 문장 전체 = <strong>"문어가 1초 안에 색깔을 바꿀 수 있다"</strong>는 사실이 천적을 피하는 데 도움을 줘!</div>
+  </div>
+</div>
+
+<!-- ═══════ S22 문제 7 ═══════ -->
+<div class="pg s-quiz" id="pg22">
+  <div class="r-eyebrow">CH3 · 문제 7</div>
+  <div class="r-h2">this ability가 뭘 가리키는지!</div>
+  <div class="r-passage">
+    Some penguins can dive deeper than 500 metres. <span class="r-hl-b">This ability</span> helps them catch fish in very deep water.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q7.</strong> "This ability"가 가리키는 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q07')">① 펭귄이 수영하는 것</div>
+      <div class="r-opt" onclick="chk(this,false,'q07')">② 펭귄이 물고기를 잡는 것</div>
+      <div class="r-opt" onclick="chk(this,true,'q07')">③ 펭귄이 500m 이상 잠수할 수 있는 능력</div>
+      <div class="r-opt" onclick="chk(this,false,'q07')">④ 깊은 물에 사는 물고기</div>
+    </div>
+    <div class="r-exp" id="q07">"This ability" = this + ability(능력). 앞 문장의 내용(500m 잠수)을 "능력"이라는 단어로 포장했어. 포장 = <strong>평가와 분류</strong>!</div>
+  </div>
+</div>
+
+<!-- ═══════ S23 문제 8 ═══════ -->
+<div class="pg s-quiz" id="pg23">
+  <div class="r-eyebrow">CH3 · 문제 8</div>
+  <div class="r-h2">this가 여러 번 나올 때</div>
+  <div class="r-passage">
+    Honeybees communicate by dancing. <span class="r-hl-b">This</span> is called the "waggle dance." Through <span class="r-hl-b">this dance</span>, bees tell each other where to find flowers. <span class="r-hl-b">This discovery</span> surprised scientists around the world.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q8.</strong> 세 번의 "this" / "this dance" / "this discovery"가 모두 가리키는 핵심 내용은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q08')">① 꽃의 위치</div>
+      <div class="r-opt" onclick="chk(this,false,'q08')">② 과학자들의 연구</div>
+      <div class="r-opt" onclick="chk(this,true,'q08')">③ 꿀벌이 춤으로 소통한다는 사실</div>
+      <div class="r-opt" onclick="chk(this,false,'q08')">④ 벌집의 구조</div>
+    </div>
+    <div class="r-exp" id="q08">첫 문장 "Honeybees communicate by dancing"이 핵심. this(그것) → this dance(그 춤) → this discovery(그 발견)으로 같은 내용을 다른 단어로 포장!</div>
+  </div>
+</div>
+
+<!-- ═══════ S24 CH3 체크리스트 ═══════ -->
+<div class="pg s-dark" id="pg24">
+  <div style="padding:24px 20px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:3px;color:rgba(134,239,172,.5);text-transform:uppercase;margin-bottom:8px">CH3 · 체크리스트</div>
+    <div style="font-size:22px;font-weight:900;color:#fff;margin-bottom:16px">this의 힘 완전 정복!</div>
+    <ul class="r-checklist">
+      <li><span class="r-check-icon">✅</span>"this"는 가까운 사물 하나 OR 앞 문장 전체를 받을 수 있어</li>
+      <li><span class="r-check-icon">✅</span>"this"를 만나면 → 바로 앞 문장 전체를 확인해</li>
+      <li><span class="r-check-icon">✅</span>"this + 명사" = 앞 내용 포장 + 평가 추가</li>
+      <li><span class="r-check-icon">🌱</span>→ The Bridge에서: "this problem / this idea"로 발전!</li>
+      <li><span class="r-check-icon">🚀</span>→ The Shift에서: "this assumption / finding / paradox"로 발전!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════ CH4 오프너 ═══════ -->
+<div class="pg s-ch-open" id="pg25">
+  <div class="cho-num">4</div>
+  <div class="cho-wrap">
+    <div class="cho-badge">Chapter Four</div>
+    <div class="cho-title">문장<br><em>연결어</em></div>
+    <div class="cho-sub">and / but / so / because</div>
+    <div class="cho-bar"></div>
+    <div class="cho-desc">문장과 문장을 이어주는 접착제야! 연결어가 가리키는 <strong>방향</strong>을 알면 글의 흐름이 보여. 나중에 However / Therefore / Moreover로 발전하는 씨앗이야.</div>
+  </div>
+</div>
+
+<!-- ═══════ S26 연결어 4종 ═══════ -->
+<div class="pg s-concept" id="pg26">
+  <div class="r-eyebrow">CH4 · 연결어 4종</div>
+  <div class="r-h2">연결어 4종류 — 방향이 핵심이야!</div>
+  <div class="r-conn-cards">
+    <div class="r-conn-card" style="border-top:3px solid #3b82f6">
+      <div class="r-conn-word" style="color:#1e40af">and</div>
+      <div class="r-conn-kr">그리고 / ~하고</div>
+      <div class="r-conn-dir" style="background:#dbeafe;color:#1e40af">➕ 추가 (같은 방향)</div>
+      <div class="r-conn-ex">I like cats <span class="r-hl-b">and</span> I like dogs.</div>
+    </div>
+    <div class="r-conn-card" style="border-top:3px solid #ef4444">
+      <div class="r-conn-word" style="color:#991b1b">but</div>
+      <div class="r-conn-kr">그러나 / 하지만</div>
+      <div class="r-conn-dir" style="background:#fee2e2;color:#991b1b">↔ 대조 (반대 방향)</div>
+      <div class="r-conn-ex">I like cats <span class="r-hl-b" style="background:#fee2e2;color:#991b1b">but</span> I don't like dogs.</div>
+    </div>
+    <div class="r-conn-card" style="border-top:3px solid #22c55e">
+      <div class="r-conn-word" style="color:#166534">so</div>
+      <div class="r-conn-kr">그래서 / 따라서</div>
+      <div class="r-conn-dir" style="background:#dcfce7;color:#166534">→ 결과 (원인→결과)</div>
+      <div class="r-conn-ex">It was raining, <span class="r-hl-g">so</span> I stayed home.</div>
+    </div>
+    <div class="r-conn-card" style="border-top:3px solid #d97706">
+      <div class="r-conn-word" style="color:#c2410c">because</div>
+      <div class="r-conn-kr">왜냐하면 / ~때문에</div>
+      <div class="r-conn-dir" style="background:#ffedd5;color:#c2410c">← 이유 (결과→이유)</div>
+      <div class="r-conn-ex">I stayed home <span class="r-hl-o">because</span> it was raining.</div>
+    </div>
+  </div>
+  <div class="r-tip-box">💡 <strong>핵심 개념:</strong> and/so = 같은 방향 ↔ but = 반대 방향!</div>
+</div>
+
+<!-- ═══════ S27 방향 시각화 ═══════ -->
+<div class="pg s-concept" id="pg27">
+  <div class="r-eyebrow">CH4 · 방향 개념</div>
+  <div class="r-h2">방향이 같다 vs 방향이 반대다</div>
+  <div class="r-key-box">
+    <div class="r-key-icon">🔑</div>
+    <div>연결어를 이해하는 가장 쉬운 방법: <strong>방향</strong>으로 생각해봐!</div>
+  </div>
+  <div class="r-dir-box">
+    <div class="r-dir-left"><strong style="color:#3b82f6">같은 방향 →</strong><br>and, so<br>"그리고~", "그래서~"</div>
+    <div class="r-dir-icon">↔</div>
+    <div class="r-dir-right"><strong style="color:#ef4444">반대 방향 ↔</strong><br>but<br>"하지만~"</div>
+  </div>
+  <div class="r-passage">
+    <p>☕ Coffee is popular <span class="r-hl-b">and</span> many people drink it daily. <span style="font-size:12px;color:#888">(같은 방향: 인기 있고 + 매일 마심)</span></p>
+    <p>☕ Coffee is popular, <span class="r-hl-b" style="background:#fee2e2;color:#991b1b">but</span> it can cause anxiety. <span style="font-size:12px;color:#888">(반대 방향: 인기 있지만 ↔ 불안 유발)</span></p>
+    <p>☕ Coffee causes anxiety, <span class="r-hl-b" style="background:#dcfce7;color:#166534">so</span> doctors recommend limiting intake. <span style="font-size:12px;color:#888">(결과: 불안 유발 → 섭취 제한 권고)</span></p>
+  </div>
+  <div class="r-bridge-box">
+    <div class="r-bb-title">→ The Bridge에서 이렇게 발전해!</div>
+    <div class="r-bb-row"><span class="r-bb-from">and</span><span class="r-bb-arr">→</span><span class="r-bb-to">Furthermore / Moreover (더 격식있는 추가)</span></div>
+    <div class="r-bb-row"><span class="r-bb-from">but</span><span class="r-bb-arr">→</span><span class="r-bb-to">However (더 강한 대조)</span></div>
+    <div class="r-bb-row"><span class="r-bb-from">so</span><span class="r-bb-arr">→</span><span class="r-bb-to">Therefore (더 논리적인 귀결)</span></div>
+  </div>
+</div>
+
+<!-- ═══════ S28 so vs because ═══════ -->
+<div class="pg s-concept" id="pg28">
+  <div class="r-eyebrow">CH4 · so vs because</div>
+  <div class="r-h2">so와 because — 같은 내용, 다른 순서!</div>
+  <div class="r-compare">
+    <div class="r-compare-col" style="border-top:3px solid #22c55e">
+      <div class="r-compare-label" style="color:#166534">so = 결과 먼저</div>
+      <div class="r-compare-text" style="font-size:13px">
+        원인 + <strong style="color:#166534">so</strong> + 결과<br><br>
+        It was raining,<br>
+        <span class="r-hl-g">so</span> I stayed home.
+      </div>
+      <div class="r-compare-note">→ 비가 왔다 <strong>그래서</strong> 집에 있었다</div>
+    </div>
+    <div class="r-compare-arrow">=</div>
+    <div class="r-compare-col" style="border-top:3px solid #d97706">
+      <div class="r-compare-label" style="color:#c2410c">because = 이유 뒤에</div>
+      <div class="r-compare-text" style="font-size:13px">
+        결과 + <strong style="color:#c2410c">because</strong> + 원인<br><br>
+        I stayed home<br>
+        <span class="r-hl-o">because</span> it was raining.
+      </div>
+      <div class="r-compare-note">→ 집에 있었다 <strong>왜냐하면</strong> 비가 왔다</div>
+    </div>
+  </div>
+  <div class="r-tip-box">💡 so = 앞이 원인, because = 뒤가 원인. 내용은 같지만 순서가 반대!</div>
+</div>
+
+<!-- ═══════ S29 문제 9 ═══════ -->
+<div class="pg s-quiz" id="pg29">
+  <div class="r-eyebrow">CH4 · 문제 9</div>
+  <div class="r-h2">연결어 역할 파악하기</div>
+  <div class="r-passage">
+    Bees are important for nature. <span class="r-hl-b">(A)</span>, they pollinate flowers and help plants reproduce. Without bees, many plants would disappear. <span class="r-hl-b" style="background:#fee2e2;color:#991b1b">(B)</span>, scientists are very concerned about the declining bee population.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q9.</strong> (A)와 (B)에 들어갈 알맞은 연결어는?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q09')">① (A) But — (B) And</div>
+      <div class="r-opt" onclick="chk(this,true,'q09')">② (A) For example — (B) So</div>
+      <div class="r-opt" onclick="chk(this,false,'q09')">③ (A) However — (B) Because</div>
+      <div class="r-opt" onclick="chk(this,false,'q09')">④ (A) So — (B) But</div>
+    </div>
+    <div class="r-exp" id="q09">(A) "bees are important" 뒤에 꽃가루 매개 예시 → <strong>For example(예를 들어)</strong>. (B) 벌 감소가 우려되는 이유가 앞에 나왔으므로 → <strong>So(그래서)</strong> 과학자들이 걱정해!</div>
+  </div>
+</div>
+
+<!-- ═══════ S30 문제 10 ═══════ -->
+<div class="pg s-quiz" id="pg30">
+  <div class="r-eyebrow">CH4 · 문제 10</div>
+  <div class="r-h2">빈칸에 알맞은 연결어 넣기</div>
+  <div class="r-passage">
+    Dolphins are very intelligent animals. <span class="r-hl-b">___</span>, they can learn complex tricks. They also have their own communication system. <span class="r-hl-g">___</span>, scientists believe dolphins may have a form of language.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q10.</strong> 빈칸에 들어갈 연결어를 순서대로 고른 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q10')">① But — So</div>
+      <div class="r-opt" onclick="chk(this,true,'q10')">② For example — Therefore</div>
+      <div class="r-opt" onclick="chk(this,false,'q10')">③ However — And</div>
+      <div class="r-opt" onclick="chk(this,false,'q10')">④ Because — But</div>
+    </div>
+    <div class="r-exp" id="q10">앞: "매우 지능적이다" → 뒤: "복잡한 묘기" = 예시 → <strong>For example</strong>. 앞: 소통 체계가 있다 → 뒤: 언어 형태가 있을 것 = 논리적 결론 → <strong>Therefore</strong>!</div>
+  </div>
+</div>
+
+<!-- ═══════ S31 문제 11 ═══════ -->
+<div class="pg s-quiz" id="pg31">
+  <div class="r-eyebrow">CH4 · 문제 11</div>
+  <div class="r-h2">방향으로 연결어 고르기</div>
+  <div class="r-passage">
+    Chocolate tastes delicious. <span class="r-hl-b">___</span>, eating too much can cause health problems.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q11.</strong> 빈칸에 가장 알맞은 연결어는?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q11')">① And (그리고)</div>
+      <div class="r-opt" onclick="chk(this,false,'q11')">② So (그래서)</div>
+      <div class="r-opt" onclick="chk(this,true,'q11')">③ However (하지만)</div>
+      <div class="r-opt" onclick="chk(this,false,'q11')">④ Because (왜냐하면)</div>
+    </div>
+    <div class="r-exp" id="q11">앞: "초콜릿은 맛있다" (긍정) ↔ 뒤: "너무 많이 먹으면 건강에 해롭다" (부정) = <strong>반대 방향</strong> → <strong>However</strong>! But보다 격식 있는 표현이야.</div>
+  </div>
+</div>
+
+<!-- ═══════ S32 문제 12 ═══════ -->
+<div class="pg s-quiz" id="pg32">
+  <div class="r-eyebrow">CH4 · 문제 12</div>
+  <div class="r-h2">연결어 두 개 찾기</div>
+  <div class="r-passage">
+    <strong>Solar energy</strong> is clean <span class="r-hl-b">(A)</span> it does not produce pollution. <span class="r-hl-g">(B)</span>, it is expensive to install solar panels. Many countries are still trying to find a balance.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q12.</strong> (A)와 (B)에 가장 알맞은 연결어는?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,true,'q12')">① (A) because — (B) However</div>
+      <div class="r-opt" onclick="chk(this,false,'q12')">② (A) so — (B) And</div>
+      <div class="r-opt" onclick="chk(this,false,'q12')">③ (A) but — (B) Because</div>
+      <div class="r-opt" onclick="chk(this,false,'q12')">④ (A) and — (B) So</div>
+    </div>
+    <div class="r-exp" id="q12">(A) "깨끗하다" + 이유 "오염 없다" → <strong>because</strong>. (B) "깨끗하다(장점)" ↔ "비싸다(단점)" = 반대 → <strong>However</strong>!</div>
+  </div>
+</div>
+
+<!-- ═══════ S33 CH4 체크리스트 ═══════ -->
+<div class="pg s-dark" id="pg33">
+  <div style="padding:24px 20px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:3px;color:rgba(134,239,172,.5);text-transform:uppercase;margin-bottom:8px">CH4 · 체크리스트</div>
+    <div style="font-size:22px;font-weight:900;color:#fff;margin-bottom:16px">연결어 완전 정복!</div>
+    <ul class="r-checklist">
+      <li><span class="r-check-icon">✅</span>and/so = 같은 방향 (+추가, +결과)</li>
+      <li><span class="r-check-icon">✅</span>but = 반대 방향 (↔대조)</li>
+      <li><span class="r-check-icon">✅</span>because = 이유 설명 (결과 ← 원인)</li>
+      <li><span class="r-check-icon">✅</span>so와 because는 같은 내용, 순서가 반대!</li>
+      <li><span class="r-check-icon">🌱</span>→ The Bridge에서: and→Furthermore, but→However, so→Therefore!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════ CH5 오프너 ═══════ -->
+<div class="pg s-ch-open" id="pg34">
+  <div class="cho-num">5</div>
+  <div class="cho-wrap">
+    <div class="cho-badge">Chapter Five</div>
+    <div class="cho-title">단락이란<br><em>무엇인가</em></div>
+    <div class="cho-sub">문장들의 팀 — 단락의 개념</div>
+    <div class="cho-bar"></div>
+    <div class="cho-desc">여러 문장이 모여 <strong>하나의 주제</strong>를 이야기하는 것을 단락이라고 해. 단락을 이해하면 긴 지문도 무섭지 않아!</div>
+  </div>
+</div>
+
+<!-- ═══════ S35 단락이란? ═══════ -->
+<div class="pg s-concept" id="pg35">
+  <div class="r-eyebrow">CH5 · 단락의 개념</div>
+  <div class="r-h2">단락이란? — <em>문장들의 팀</em></div>
+  <div class="r-key-box">
+    <div class="r-key-icon">⚽</div>
+    <div><strong>단락(paragraph)</strong> = 하나의 주제를 다루는 문장들의 묶음.<br>축구팀처럼: <strong>팀장(주제문)</strong>이 방향을 정하고, <strong>팀원(뒷받침 문장)</strong>들이 함께 완성해!</div>
+  </div>
+  <div class="r-para-box">
+    <div class="r-para-head">⭐ 주제문 (Topic Sentence) — 팀장</div>
+    <div class="r-para-body">
+      <div class="r-para-main">Dogs make wonderful pets.</div>
+      <div style="font-size:12px;color:#166534;margin-bottom:8px;font-weight:700">↓ 이 문장이 단락 전체의 주제!</div>
+      <div class="r-para-subs">
+        <div class="r-para-sub">They are loyal and always happy to see you.</div>
+        <div class="r-para-sub">Dogs can also protect your home.</div>
+        <div class="r-para-sub">Playing with them reduces stress.</div>
+        <div class="r-para-sub">Many studies show that dog owners are happier.</div>
+      </div>
+    </div>
+  </div>
+  <div class="r-tip-box">💡 주제문은 보통 <strong>첫 번째 문장</strong>이야. 나머지 문장들은 주제문을 설명하거나 예를 들어!</div>
+</div>
+
+<!-- ═══════ S36 주제문 찾기 ═══════ -->
+<div class="pg s-practice" id="pg36">
+  <div class="r-eyebrow">CH5 · 주제문 찾기</div>
+  <div class="r-h2">단락에서 주제문 찾기</div>
+  <div class="r-tip-box">💡 각 단락을 읽고 <strong>가장 핵심이 되는 문장</strong>에 ⭐ 표시해봐!</div>
+  <div class="r-passage">
+    <p><span class="r-hl-b">⭐ The Amazon rainforest is one of the most important ecosystems on Earth.</span> It produces about 20% of the world's oxygen. It is home to millions of plant and animal species. It also helps regulate global climate.</p>
+  </div>
+  <div class="r-answer-reveal">
+    <div class="r-ar-title">✅ 분석</div>
+    <div class="r-ar-row">주제문: <strong style="color:#86efac">"The Amazon rainforest is one of the most important ecosystems on Earth."</strong></div>
+    <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:8px">나머지 3문장은 왜 중요한지 설명해 (산소, 생물, 기후).</div>
+  </div>
+</div>
+
+<!-- ═══════ S37 문제 13 ═══════ -->
+<div class="pg s-quiz" id="pg37">
+  <div class="r-eyebrow">CH5 · 문제 13</div>
+  <div class="r-h2">주제문은 어느 문장일까?</div>
+  <div class="r-passage">
+    ① Exercise has many benefits for your health. ② It strengthens your muscles and bones. ③ Regular exercise also improves your mood. ④ Even a 30-minute walk every day can make a big difference.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q13.</strong> 이 단락의 주제문은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,true,'q13')">① Exercise has many benefits for your health.</div>
+      <div class="r-opt" onclick="chk(this,false,'q13')">② It strengthens your muscles and bones.</div>
+      <div class="r-opt" onclick="chk(this,false,'q13')">③ Regular exercise also improves your mood.</div>
+      <div class="r-opt" onclick="chk(this,false,'q13')">④ Even a 30-minute walk every day can make a big difference.</div>
+    </div>
+    <div class="r-exp" id="q13">① "운동은 건강에 많은 이점이 있다" = 이 단락 전체의 핵심 주장. ②③④는 그 이점들의 <strong>구체적 예시</strong>야!</div>
+  </div>
+</div>
+
+<!-- ═══════ S38 단락 요약하기 ═══════ -->
+<div class="pg s-practice" id="pg38">
+  <div class="r-eyebrow">CH5 · 요약 연습</div>
+  <div class="r-h2">단락을 한 문장으로 요약하기</div>
+  <div class="r-tip-box">💡 단락을 읽고 "이 단락은 무엇에 관한 이야기야?"라고 물어봐!</div>
+  <div class="r-passage">
+    Recycling helps protect the environment. When we recycle paper, we save trees. Recycling plastic reduces ocean pollution. It also saves energy — producing recycled aluminum uses 95% less energy than making new aluminum.
+  </div>
+  <div class="r-answer-reveal">
+    <div class="r-ar-title">✅ 한 문장 요약</div>
+    <div style="font-size:14px;color:#fff;margin-bottom:8px">"재활용은 환경 보호에 도움을 준다."<br><span style="font-size:12px;color:rgba(255,255,255,.5)">(= 첫 문장이 이미 요약이야!)</span></div>
+    <div style="font-size:12px;color:rgba(255,255,255,.5)">나머지 문장들은 어떻게 도움이 되는지 설명 (나무, 플라스틱, 에너지)</div>
+  </div>
+</div>
+
+<!-- ═══════ S39 문제 14 ═══════ -->
+<div class="pg s-quiz" id="pg39">
+  <div class="r-eyebrow">CH5 · 문제 14</div>
+  <div class="r-h2">이 단락은 무엇에 관한 이야기?</div>
+  <div class="r-passage">
+    The cheetah is the fastest land animal. It can run at speeds of up to 112 km/h. However, it can only maintain this speed for about 30 seconds. After a chase, it needs about 30 minutes to rest.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q14.</strong> 이 단락의 주제로 가장 적절한 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q14')">① 치타의 먹이</div>
+      <div class="r-opt" onclick="chk(this,true,'q14')">② 치타의 속도와 그 한계</div>
+      <div class="r-opt" onclick="chk(this,false,'q14')">③ 치타와 다른 동물의 비교</div>
+      <div class="r-opt" onclick="chk(this,false,'q14')">④ 치타가 사는 환경</div>
+    </div>
+    <div class="r-exp" id="q14">첫 문장: "치타는 가장 빠른 육상 동물" → But: 30초밖에 못 유지 + 30분 휴식 필요. 주제 = <strong>치타의 속도와 그 한계</strong>!</div>
+  </div>
+</div>
+
+<!-- ═══════ S40 문제 15 ═══════ -->
+<div class="pg s-quiz" id="pg40">
+  <div class="r-eyebrow">CH5 · 문제 15</div>
+  <div class="r-h2">흐름과 맞지 않는 문장 찾기</div>
+  <div class="r-passage">
+    ① Water covers about 71% of Earth's surface. ② Most of this water is in the oceans. ③ Only 3% of Earth's water is fresh water. ④ <span class="r-hl-b">The Pacific Ocean is the largest ocean in the world.</span> ⑤ However, most fresh water is frozen in glaciers.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q15.</strong> 글의 흐름과 가장 맞지 않는 문장은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q15')">① ①번 문장</div>
+      <div class="r-opt" onclick="chk(this,false,'q15')">② ②번 문장</div>
+      <div class="r-opt" onclick="chk(this,true,'q15')">③ ④번 문장</div>
+      <div class="r-opt" onclick="chk(this,false,'q15')">④ ⑤번 문장</div>
+    </div>
+    <div class="r-exp" id="q15">이 단락의 주제 = "지구의 물 분포(민물이 얼마나 적은가)". ④ "태평양이 가장 큰 바다"는 주제와 다른 이야기! ①②③⑤는 모두 민물/담수에 관한 내용이야.</div>
+  </div>
+</div>
+
+<!-- ═══════ S41 대명사+연결어+단락 통합 ═══════ -->
+<div class="pg s-concept" id="pg41">
+  <div class="r-eyebrow">CH5 · 통합 정리</div>
+  <div class="r-h2">배운 것 모두 연결하기!</div>
+  <div class="r-key-box">
+    <div class="r-key-icon">🔗</div>
+    <div>대명사 + 연결어 + 단락구조가 모두 함께 작동해. 하나의 지문에서 다 찾아봐!</div>
+  </div>
+  <div class="r-passage">
+    <p><strong>Bees</strong> are incredibly important to our ecosystem. <span class="r-hl-o">They</span> pollinate about one-third of all food crops. Without <span class="r-hl-g">them</span>, many plants could not reproduce. <span class="r-hl-b">This</span> would cause a serious food shortage worldwide. <span class="r-hl-b" style="background:#fee2e2;color:#991b1b">However</span>, bee populations are declining rapidly <span class="r-hl-b" style="background:#ffedd5;color:#c2410c">because</span> of pesticides and habitat loss. <span class="r-hl-b">This problem</span> requires urgent action from governments and individuals.</p>
+  </div>
+  <div class="r-answer-reveal">
+    <div class="r-ar-title">✅ 분석</div>
+    <div class="r-ar-row"><span class="r-hl-o">They/them</span> → <strong style="color:#fff">Bees</strong></div>
+    <div class="r-ar-row"><span class="r-hl-b">This</span> → <strong style="color:#fff">벌이 없으면 식물 번식 불가</strong> (앞 문장 전체)</div>
+    <div class="r-ar-row"><span class="r-hl-b" style="background:#fee2e2;color:#ef4444">However</span> → <strong style="color:#fff">반대 방향 전환</strong></div>
+    <div class="r-ar-row"><span class="r-hl-b">This problem</span> → <strong style="color:#fff">벌 개체수 감소 문제</strong> (앞 문장 전체 포장)</div>
+  </div>
+</div>
+
+<!-- ═══════ S42 CH5 체크리스트 ═══════ -->
+<div class="pg s-dark" id="pg42">
+  <div style="padding:24px 20px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:3px;color:rgba(134,239,172,.5);text-transform:uppercase;margin-bottom:8px">CH5 · 체크리스트</div>
+    <div style="font-size:22px;font-weight:900;color:#fff;margin-bottom:16px">단락 개념 완전 정복!</div>
+    <ul class="r-checklist">
+      <li><span class="r-check-icon">✅</span>단락 = 하나의 주제를 다루는 문장들의 묶음</li>
+      <li><span class="r-check-icon">✅</span>주제문 = 보통 첫 번째 문장, 단락 전체의 핵심</li>
+      <li><span class="r-check-icon">✅</span>나머지 문장들 = 주제문을 설명하는 예시와 근거</li>
+      <li><span class="r-check-icon">✅</span>흐름과 맞지 않는 문장 = 주제와 다른 이야기</li>
+      <li><span class="r-check-icon">🌱</span>→ The Bridge에서: 3대 글의 구조 (문제-해결, 연역, 비교-대조)!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════ CH6 오프너 ═══════ -->
+<div class="pg s-ch-open" id="pg43">
+  <div class="cho-num">6</div>
+  <div class="cho-wrap">
+    <div class="cho-badge">Chapter Six · Final</div>
+    <div class="cho-title">종합<br><em>실전</em></div>
+    <div class="cho-sub">배운 것을 모두 활용해봐!</div>
+    <div class="cho-bar"></div>
+    <div class="cho-desc">CH1~5에서 배운 <strong>대명사 추적 + this + 연결어 + 단락 읽기</strong>를 실전 지문에서 모두 함께 사용해봐. 그리고 The Bridge에서 배울 것도 미리 만나보자!</div>
+  </div>
+</div>
+
+<!-- ═══════ S44 종합 지문1 ═══════ -->
+<div class="pg s-practice" id="pg44">
+  <div class="r-eyebrow">CH6 · 실전 지문 1</div>
+  <div class="r-h2">통합 독해 — 북극곰</div>
+  <div class="r-tip-box">💡 대명사(they/it/this), 연결어(but/so/because), 주제문을 모두 찾으면서 읽어봐!</div>
+  <div class="r-passage">
+    <p><strong>Polar bears</strong> are perfectly adapted to life in the Arctic. <span class="r-hl-o">They</span> have thick white fur that keeps <span class="r-hl-o">them</span> warm and makes <span class="r-hl-o">them</span> hard to see in the snow. <span class="r-hl-o">Their</span> large paws help <span class="r-hl-o">them</span> swim long distances. <span class="r-hl-b">However</span>, polar bears are now in danger <span class="r-hl-b" style="background:#ffedd5;color:#c2410c">because</span> Arctic ice is melting due to climate change. <span class="r-hl-b">This problem</span> threatens not just polar bears but the entire Arctic ecosystem.</p>
+  </div>
+  <div class="r-answer-reveal">
+    <div class="r-ar-title">✅ 분석</div>
+    <div class="r-ar-row"><span class="r-hl-o">They/them/their (×5)</span> → <strong style="color:#fff">Polar bears</strong></div>
+    <div class="r-ar-row"><span class="r-hl-b" style="background:#fee2e2;color:#ef4444">However</span> → <strong style="color:#fff">반대 방향: 잘 적응함 ↔ 위험에 처함</strong></div>
+    <div class="r-ar-row"><span class="r-hl-b">This problem</span> → <strong style="color:#fff">Arctic ice 녹는 문제 (앞 내용 포장)</strong></div>
+  </div>
+</div>
+
+<!-- ═══════ S45 문제 16 ═══════ -->
+<div class="pg s-quiz" id="pg45">
+  <div class="r-eyebrow">CH6 · 문제 16</div>
+  <div class="r-h2">S44 지문 문제</div>
+  <div class="r-passage" style="font-size:13px">
+    Polar bears…<span class="r-hl-o">They</span> have thick white fur…<span class="r-hl-b">However</span>, polar bears are now in danger <span class="r-hl-o">because</span> Arctic ice is melting…<span class="r-hl-b">This problem</span> threatens the entire Arctic ecosystem.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q16.</strong> "This problem"이 가리키는 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q16')">① 북극곰의 흰 털</div>
+      <div class="r-opt" onclick="chk(this,false,'q16')">② 북극곰이 수영을 잘 한다는 것</div>
+      <div class="r-opt" onclick="chk(this,true,'q16')">③ 기후 변화로 북극 얼음이 녹는 것</div>
+      <div class="r-opt" onclick="chk(this,false,'q16')">④ 북극 생태계 전체</div>
+    </div>
+    <div class="r-exp" id="q16">"This problem" = this + problem(문제). 바로 앞 문장 "Arctic ice is melting due to climate change"를 "문제"라고 포장했어!</div>
+  </div>
+</div>
+
+<!-- ═══════ S46 종합 지문2 ═══════ -->
+<div class="pg s-practice" id="pg46">
+  <div class="r-eyebrow">CH6 · 실전 지문 2</div>
+  <div class="r-h2">통합 독해 — 스마트폰</div>
+  <div class="r-passage">
+    <p><strong>Smartphones</strong> have changed the way we communicate. <span class="r-hl-o">They</span> allow us to send messages and video call anyone in the world instantly. <span class="r-hl-b">This convenience</span> has made long-distance relationships much easier. <span class="r-hl-b" style="background:#fee2e2;color:#991b1b">However</span>, some experts worry that people are spending too much time on <span class="r-hl-o">their</span> phones. <span class="r-hl-b">This habit</span> can reduce face-to-face communication <span class="r-hl-b" style="background:#ffedd5;color:#c2410c">because</span> people often look at <span class="r-hl-o">their</span> screens instead of talking to people around <span class="r-hl-o">them</span>.</p>
+  </div>
+  <div class="r-answer-reveal">
+    <div class="r-ar-title">✅ 분석 결과</div>
+    <div class="r-ar-row"><span class="r-hl-o">They/their/them</span> → <strong style="color:#fff">Smartphones (사용자들)</strong></div>
+    <div class="r-ar-row"><span class="r-hl-b">This convenience</span> → <strong style="color:#fff">즉각 소통 가능하다는 편리함</strong></div>
+    <div class="r-ar-row"><span class="r-hl-b">This habit</span> → <strong style="color:#fff">폰에 너무 많은 시간 사용하는 습관</strong></div>
+  </div>
+</div>
+
+<!-- ═══════ S47 문제 17 ═══════ -->
+<div class="pg s-quiz" id="pg47">
+  <div class="r-eyebrow">CH6 · 문제 17</div>
+  <div class="r-h2">S46 지문 문제</div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q17.</strong> S46 스마트폰 지문의 주제로 가장 적절한 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q17')">① 스마트폰은 매우 편리하다</div>
+      <div class="r-opt" onclick="chk(this,false,'q17')">② 스마트폰은 장거리 연애를 쉽게 만든다</div>
+      <div class="r-opt" onclick="chk(this,true,'q17')">③ 스마트폰은 소통을 변화시켰지만, 직접 대화를 줄일 수 있다</div>
+      <div class="r-opt" onclick="chk(this,false,'q17')">④ 전문가들이 스마트폰에 대해 걱정한다</div>
+    </div>
+    <div class="r-exp" id="q17">긍정(편리함, 장거리 쉬워짐) <strong>However</strong> 부정(직접 대화 줄어듦) = 양면을 다루는 균형 잡힌 주제. 두 가지를 모두 포함하는 ③이 정답!</div>
+  </div>
+</div>
+
+<!-- ═══════ S48 종합 지문3 ═══════ -->
+<div class="pg s-practice" id="pg48">
+  <div class="r-eyebrow">CH6 · 실전 지문 3</div>
+  <div class="r-h2">통합 독해 — 책 읽기의 힘</div>
+  <div class="r-passage">
+    <p>Reading books has many benefits. <span class="r-hl-o">It</span> improves vocabulary <span class="r-hl-b">and</span> helps develop critical thinking skills. <span class="r-hl-b">This habit</span> also reduces stress — studies show that reading for just six minutes can reduce stress by 68%. <span class="r-hl-b">Moreover</span>, reading before bedtime improves sleep quality <span class="r-hl-b" style="background:#ffedd5;color:#c2410c">because</span> <span class="r-hl-g">it</span> helps the brain relax. <span class="r-hl-b">This</span> is why many doctors recommend reading as part of a healthy lifestyle.</p>
+  </div>
+  <div class="r-answer-reveal">
+    <div class="r-ar-title">✅ 분석</div>
+    <div class="r-ar-row"><span class="r-hl-o">It (첫번째)</span> → <strong style="color:#fff">Reading books</strong></div>
+    <div class="r-ar-row"><span class="r-hl-b">This habit</span> → <strong style="color:#fff">책 읽는 습관</strong></div>
+    <div class="r-ar-row"><span class="r-hl-b">Moreover</span> → <strong style="color:#fff">추가 (더 좋은 점)</strong></div>
+    <div class="r-ar-row"><span class="r-hl-g">it (두번째)</span> → <strong style="color:#fff">reading</strong></div>
+    <div class="r-ar-row"><span class="r-hl-b">This</span> → <strong style="color:#fff">독서가 스트레스 줄이고 수면 개선</strong></div>
+  </div>
+</div>
+
+<!-- ═══════ S49 문제 18 ═══════ -->
+<div class="pg s-quiz" id="pg49">
+  <div class="r-eyebrow">CH6 · 문제 18</div>
+  <div class="r-h2">책 읽기 지문 문제</div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q18.</strong> S48 지문에서 "Moreover"의 역할은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q18')">① 앞 내용의 반대 방향으로 전환한다</div>
+      <div class="r-opt" onclick="chk(this,true,'q18')">② 앞 내용에 또 다른 장점을 추가한다</div>
+      <div class="r-opt" onclick="chk(this,false,'q18')">③ 앞 내용의 원인을 설명한다</div>
+      <div class="r-opt" onclick="chk(this,false,'q18')">④ 앞 내용을 요약한다</div>
+    </div>
+    <div class="r-exp" id="q18">앞: 어휘/비판적 사고/스트레스 감소 (장점들) + <strong>Moreover</strong> + 수면 개선 (또 다른 장점 추가). Moreover = and의 격식 버전, 같은 방향으로 정보 추가!</div>
+  </div>
+</div>
+
+<!-- ═══════ S50 문제 19 ═══════ -->
+<div class="pg s-quiz" id="pg50">
+  <div class="r-eyebrow">CH6 · 문제 19</div>
+  <div class="r-h2">단락 내 this 추적</div>
+  <div class="r-passage">
+    Tigers are the largest wild cats in the world. They are strong hunters and can jump up to 10 metres. <span class="r-hl-b">This</span> makes them very effective predators. However, <span class="r-hl-b">this power</span> has not protected them from humans. Today, fewer than 4,000 tigers remain in the wild.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q19.</strong> "This"와 "this power"가 각각 가리키는 것을 올바르게 연결한 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q19')">① This→사냥 능력, this power→10m 점프</div>
+      <div class="r-opt" onclick="chk(this,true,'q19')">② This→강하고 10m 점프한다는 사실, this power→호랑이의 강한 힘 전반</div>
+      <div class="r-opt" onclick="chk(this,false,'q19')">③ This→호랑이의 크기, this power→인간의 위협</div>
+      <div class="r-opt" onclick="chk(this,false,'q19')">④ 둘 다 같은 것을 가리킨다</div>
+    </div>
+    <div class="r-exp" id="q19">"This" = 앞 문장(강하고 10m 점프) 전체. "this power" = 앞 내용들을 "힘"이라는 단어로 포장. 단어를 더 붙일수록 의미가 더 구체적으로 포장돼!</div>
+  </div>
+</div>
+
+<!-- ═══════ S51~55 추가 실전 문제 ═══════ -->
+<div class="pg s-quiz" id="pg51">
+  <div class="r-eyebrow">CH6 · 문제 20</div>
+  <div class="r-h2">종합 문제 — 연결어 파악</div>
+  <div class="r-passage">
+    The Great Barrier Reef is the world's largest coral reef system. <span class="r-hl-b">It</span> stretches over 2,300 km along Australia's coast. <span class="r-hl-b">However</span>, <span class="r-hl-g">it</span> is under serious threat. Rising ocean temperatures are causing coral bleaching, <span class="r-hl-b" style="background:#ffedd5;color:#c2410c">so</span> large areas of the reef are turning white and dying.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q20.</strong> "However"와 "so"의 역할을 올바르게 설명한 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q20')">① However = 추가, so = 이유</div>
+      <div class="r-opt" onclick="chk(this,true,'q20')">② However = 반대 방향 전환, so = 결과</div>
+      <div class="r-opt" onclick="chk(this,false,'q20')">③ However = 요약, so = 대조</div>
+      <div class="r-opt" onclick="chk(this,false,'q20')">④ However = 이유, so = 추가</div>
+    </div>
+    <div class="r-exp" id="q20">However: "아름다운 산호초" ↔ "심각한 위협" = <strong>반대 방향</strong>. So: "바다 온도 상승" → "산호 백화" = <strong>결과</strong>!</div>
+  </div>
+</div>
+
+<div class="pg s-quiz" id="pg52">
+  <div class="r-eyebrow">CH6 · 문제 21</div>
+  <div class="r-h2">긴 지문 — 모든 기술 활용!</div>
+  <div class="r-passage" style="font-size:13px">
+    <p><strong>Chocolate</strong> comes from cacao beans. <span class="r-hl-o">They</span> grow in tropical regions near the equator. <span class="r-hl-b">This</span> is why most chocolate is produced in countries like Ivory Coast and Ghana. <span class="r-hl-b">However</span>, <span class="r-hl-o">cacao farmers</span> often receive very little money for <span class="r-hl-o">their</span> work. <span class="r-hl-b">This inequality</span> has led to growing demand for "fair trade" chocolate, which guarantees farmers a fair price.</p>
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q21.</strong> "This inequality"가 가리키는 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q21')">① 초콜릿 생산 국가의 불균형</div>
+      <div class="r-opt" onclick="chk(this,true,'q21')">② 카카오 농부들이 일한 것에 비해 적은 돈을 받는 불평등</div>
+      <div class="r-opt" onclick="chk(this,false,'q21')">③ 초콜릿 가격의 차이</div>
+      <div class="r-opt" onclick="chk(this,false,'q21')">④ 공정무역과 일반 초콜릿의 차이</div>
+    </div>
+    <div class="r-exp" id="q21">"This inequality" = this + inequality(불평등). 앞 문장 "cacao farmers receive very little money"를 "불평등"으로 포장. 이것이 공정무역 수요 증가로 이어져!</div>
+  </div>
+</div>
+
+<div class="pg s-quiz" id="pg53">
+  <div class="r-eyebrow">CH6 · 문제 22</div>
+  <div class="r-h2">선행사 + 연결어 복합 문제</div>
+  <div class="r-passage" style="font-size:13px">
+    <strong>The ocean</strong> absorbs about 25% of the CO₂ humans produce. <span class="r-hl-g">It</span> also absorbs heat from the atmosphere. <span class="r-hl-b">These functions</span> help slow down climate change. <span class="r-hl-b">However</span>, as <span class="r-hl-g">it</span> absorbs more CO₂, the ocean becomes more acidic. <span class="r-hl-b">This acidification</span> is damaging marine life, especially shellfish and coral reefs.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q22.</strong> "These functions"가 가리키는 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q22')">① 기후 변화를 늦추는 기능</div>
+      <div class="r-opt" onclick="chk(this,true,'q22')">② CO₂ 흡수 + 대기 열 흡수 두 가지 기능</div>
+      <div class="r-opt" onclick="chk(this,false,'q22')">③ 해양 산성화</div>
+      <div class="r-opt" onclick="chk(this,false,'q22')">④ 산호초와 조개류 보호</div>
+    </div>
+    <div class="r-exp" id="q22">"These functions" = these + functions(기능들). These = 복수! 앞에 나온 기능 2가지: ① CO₂ 25% 흡수 + ② 대기 열 흡수. 두 가지를 "기능들"로 포장!</div>
+  </div>
+</div>
+
+<div class="pg s-quiz" id="pg54">
+  <div class="r-eyebrow">CH6 · 문제 23</div>
+  <div class="r-h2">주제문 찾기 + 흐름 이탈</div>
+  <div class="r-passage" style="font-size:13px">
+    ① <strong>Sleep is essential for good health.</strong> ② During sleep, the brain processes information from the day. ③ The body repairs damaged cells and strengthens the immune system. ④ <span class="r-hl-b">Dreams can sometimes be very vivid and interesting.</span> ⑤ Without enough sleep, people feel tired and have difficulty concentrating.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q23.</strong> 주제문과 흐름에서 벗어난 문장을 바르게 고른 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q23')">주제문: ② / 이탈: ①</div>
+      <div class="r-opt" onclick="chk(this,true,'q23')">주제문: ① / 이탈: ④</div>
+      <div class="r-opt" onclick="chk(this,false,'q23')">주제문: ③ / 이탈: ⑤</div>
+      <div class="r-opt" onclick="chk(this,false,'q23')">주제문: ① / 이탈: ③</div>
+    </div>
+    <div class="r-exp" id="q23">주제문 ①: "수면은 건강에 필수적". ②③⑤는 모두 수면의 건강 효과를 설명해. ④ "꿈이 생생하고 흥미롭다"는 건강과 관계없는 다른 이야기 = <strong>흐름 이탈</strong>!</div>
+  </div>
+</div>
+
+<div class="pg s-quiz" id="pg55">
+  <div class="r-eyebrow">CH6 · 문제 24</div>
+  <div class="r-h2">최종 종합 문제</div>
+  <div class="r-passage" style="font-size:13px">
+    <strong>The Library of Alexandria</strong> was one of the greatest libraries in the ancient world. <span class="r-hl-o">It</span> contained hundreds of thousands of scrolls. <span class="r-hl-b">This collection</span> represented the knowledge of many ancient civilizations. <span class="r-hl-b">However</span>, the library was eventually destroyed, <span class="r-hl-b" style="background:#ffedd5;color:#c2410c">so</span> much of <span class="r-hl-g">this knowledge</span> was permanently lost.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q24.</strong> "this collection"과 "this knowledge"가 각각 가리키는 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q24')">① 둘 다 도서관의 두루마리들</div>
+      <div class="r-opt" onclick="chk(this,true,'q24')">② this collection→수십만 개의 두루마리들, this knowledge→고대 문명의 지식</div>
+      <div class="r-opt" onclick="chk(this,false,'q24')">③ this collection→고대 문명, this knowledge→도서관 건물</div>
+      <div class="r-opt" onclick="chk(this,false,'q24')">④ 둘 다 알렉산드리아 도서관</div>
+    </div>
+    <div class="r-exp" id="q24">this collection = 앞 문장의 "hundreds of thousands of scrolls"를 "컬렉션"으로 포장. this knowledge = 그 컬렉션에 담긴 "고대 문명의 지식"을 포장. 점점 추상적으로 포장되는 것 보여?</div>
+  </div>
+</div>
+
+<!-- ═══════ S56 Bridge 미리보기 ═══════ -->
+<div class="pg s-concept" id="pg56">
+  <div class="r-eyebrow">CH6 · Bridge 예고</div>
+  <div class="r-h2">The Bridge에서 배울 것 — <em>미리보기!</em></div>
+  <div class="r-key-box">
+    <div class="r-key-icon">🌉</div>
+    <div>The Root에서 배운 것들이 The Bridge에서 어떻게 발전하는지 살짝 맛봐!</div>
+  </div>
+  <div class="r-bridge-box">
+    <div class="r-bb-title">연결어 업그레이드</div>
+    <div class="r-bb-row"><span class="r-bb-from">and</span><span class="r-bb-arr">→</span><span class="r-bb-to">Furthermore / Moreover (더 격식, 학술적)</span></div>
+    <div class="r-bb-row"><span class="r-bb-from">but</span><span class="r-bb-arr">→</span><span class="r-bb-to">However (더 강한 대조, 문장 분리)</span></div>
+    <div class="r-bb-row"><span class="r-bb-from">so</span><span class="r-bb-arr">→</span><span class="r-bb-to">Therefore / Thus (더 논리적인 귀결)</span></div>
+  </div>
+  <div class="r-bridge-box" style="margin-top:8px">
+    <div class="r-bb-title">this 포장 업그레이드</div>
+    <div class="r-bb-row"><span class="r-bb-from">this fact/idea</span><span class="r-bb-arr">→</span><span class="r-bb-to">this problem / this discovery</span></div>
+    <div class="r-bb-row"><span class="r-bb-from">이 사실이</span><span class="r-bb-arr">→</span><span class="r-bb-to">this assumption / this finding (평가 더 강해짐)</span></div>
+  </div>
+  <div class="r-bridge-box" style="margin-top:8px">
+    <div class="r-bb-title">단락 → 글의 구조</div>
+    <div class="r-bb-row"><span class="r-bb-from">단락의 주제문</span><span class="r-bb-arr">→</span><span class="r-bb-to">문제-해결 구조 / 비교-대조 구조</span></div>
+  </div>
+</div>
+
+<!-- ═══════ S57 Shift 최종 연결 ═══════ -->
+<div class="pg s-dark" id="pg57">
+  <div style="padding:24px 20px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:3px;color:rgba(134,239,172,.5);text-transform:uppercase;margin-bottom:10px">최종 연결</div>
+    <div style="font-size:22px;font-weight:900;color:#fff;margin-bottom:14px">Root → Bridge → Shift</div>
+    <div class="r-bridge-box">
+      <div class="r-bb-title">The Root (지금 여기)</div>
+      <div class="r-bb-row"><span class="r-bb-from">he/she/it/they</span><span class="r-bb-arr">→</span><span class="r-bb-to" style="color:#86efac">대명사 추적</span></div>
+      <div class="r-bb-row"><span class="r-bb-from">this/this+명사</span><span class="r-bb-arr">→</span><span class="r-bb-to" style="color:#86efac">앞 내용 포장</span></div>
+      <div class="r-bb-row"><span class="r-bb-from">and/but/so</span><span class="r-bb-arr">→</span><span class="r-bb-to" style="color:#86efac">방향 파악</span></div>
+      <div class="r-bb-row"><span class="r-bb-from">단락</span><span class="r-bb-arr">→</span><span class="r-bb-to" style="color:#86efac">주제문 찾기</span></div>
+    </div>
+    <div style="text-align:center;font-size:20px;color:rgba(134,239,172,.3);margin:8px 0">↓</div>
+    <div style="background:rgba(147,197,253,.1);border-radius:10px;padding:12px 14px;border:1px solid rgba(147,197,253,.2);">
+      <div style="font-size:11px;font-weight:700;color:rgba(147,197,253,.6);margin-bottom:6px;letter-spacing:1px">THE BRIDGE (중학교)</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.6)">However/Therefore · this problem/discovery · 3대 구조</div>
+    </div>
+    <div style="text-align:center;font-size:20px;color:rgba(212,168,67,.3);margin:8px 0">↓</div>
+    <div style="background:rgba(212,168,67,.08);border-radius:10px;padding:12px 14px;border:1px solid rgba(212,168,67,.2);">
+      <div style="font-size:11px;font-weight:700;color:rgba(212,168,67,.6);margin-bottom:6px;letter-spacing:1px">THE SHIFT (수능)</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.5)">Metadiscourse · assumption/finding/paradox · 7대 구조</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ S58 최종 체크리스트 ═══════ -->
+<div class="pg s-dark" id="pg58">
+  <div style="padding:24px 20px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:3px;color:rgba(134,239,172,.5);text-transform:uppercase;margin-bottom:8px">The Root · 최종 체크리스트</div>
+    <div style="font-size:22px;font-weight:900;color:var(--green2);margin-bottom:16px">🌱 The Root 완주!</div>
+    <ul class="r-checklist">
+      <li><span class="r-check-icon">✅</span>he/she/it/they — 선행사 찾기 (CH1, CH2)</li>
+      <li><span class="r-check-icon">✅</span>this — 앞 문장 전체 받기 (CH3)</li>
+      <li><span class="r-check-icon">✅</span>this + 명사 — 앞 내용 포장 + 평가 (CH3)</li>
+      <li><span class="r-check-icon">✅</span>and/but/so/because — 방향 파악 (CH4)</li>
+      <li><span class="r-check-icon">✅</span>단락 = 주제문 + 뒷받침 문장들 (CH5)</li>
+      <li><span class="r-check-icon">🌉</span>다음 단계: <strong>The Bridge</strong> — 더 깊이!</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════ S59 최종 문제 25 ═══════ -->
+<div class="pg s-quiz" id="pg59">
+  <div class="r-eyebrow">CH6 · 최종 문제 25</div>
+  <div class="r-h2">The Root 최종 종합 테스트</div>
+  <div class="r-passage" style="font-size:13px">
+    <strong>Ants</strong> are one of the most successful insects on Earth. <span class="r-hl-o">They</span> have survived for over 100 million years. <span class="r-hl-b">This success</span> is due to <span class="r-hl-o">their</span> remarkable teamwork. Each ant has a specific role — <span class="r-hl-o">some</span> find food, <span class="r-hl-o">others</span> protect the colony. <span class="r-hl-b">This division of labor</span> makes ant colonies incredibly efficient.
+  </div>
+  <div class="r-qblock">
+    <div class="r-qstem"><strong>Q25.</strong> "This success"와 "This division of labor"가 각각 가리키는 것은?</div>
+    <div class="r-opts">
+      <div class="r-opt" onclick="chk(this,false,'q25')">① 둘 다 개미의 팀워크</div>
+      <div class="r-opt" onclick="chk(this,true,'q25')">② This success→1억년 생존 성공, This division→각자 역할을 맡는 분업</div>
+      <div class="r-opt" onclick="chk(this,false,'q25')">③ This success→개미 군집, This division→음식 찾기</div>
+      <div class="r-opt" onclick="chk(this,false,'q25')">④ 둘 다 개미의 역할 분담</div>
+    </div>
+    <div class="r-exp" id="q25">This success = "1억년 이상 생존"을 "성공"으로 포장. This division of labor = "some find food, others protect"를 "분업"이라는 개념으로 포장. 두 번 다 앞 내용을 명사로 포장하고 있어!</div>
+  </div>
+</div>
+
+<!-- ═══════ S60 뒷표지 ═══════ -->
+<div class="pg s-back" id="pg60">
+  <div class="root-cover-inner">
+    <div style="font-size:11px;letter-spacing:4px;color:rgba(134,239,172,.3);text-transform:uppercase;margin-bottom:20px">Phillips Leaders Academy</div>
+    <div style="font-size:clamp(40px,10vw,72px);font-weight:900;font-style:italic;color:var(--green2);line-height:.9;margin-bottom:6px">The</div>
+    <div style="font-size:clamp(40px,10vw,72px);font-weight:900;color:#fff;line-height:.9;margin-bottom:24px;letter-spacing:-2px">Root</div>
+    <div style="width:40px;height:2px;background:rgba(134,239,172,.4);margin:0 auto 20px"></div>
+    <div style="font-size:14px;color:rgba(255,255,255,.3);line-height:2;text-align:center">
+      대명사 추적 · this의 힘 · 연결어 · 단락의 개념<br>
+      <span style="color:rgba(134,239,172,.4)">60슬라이드 · 6챕터 · 25문제 · 초등 4~6학년</span>
+    </div>
+    <div style="margin-top:24px;font-size:12px;color:rgba(255,255,255,.15);letter-spacing:2px">© 2026 Phillips Leaders Academy</div>
+  </div>
+</div>
+
+    <div id="pbar"></div>
+  </div><!-- end stage -->
+
+  <div id="nav-bar">
+    <div class="nb" id="btn-home">표지</div>
+    <div class="nb" id="btn-prev">&#8592;</div>
+    <div id="slide-info">01 / 60</div>
+    <div class="nb" id="btn-next">&#8594;</div>
+    <div id="score-pill">&#9733; <span id="sc">0</span>/<span id="st">0</span></div>
+  </div>
+</div><!-- end app -->
+
+<script>
+(function(){
+  var PASS='root2026', TOTAL=60, cur=1;
+  var score=0, total_q=0, answered={};
+
+  function initPW(){
+    var ov=document.getElementById('pw-overlay');
+    if(sessionStorage.getItem('root26')===PASS){ov.style.display='none';boot();return;}
+    ov.style.display='flex';
+    var inp=document.getElementById('pw-input');
+    document.getElementById('pw-btn').addEventListener('click',tryPW);
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')tryPW();});
+    setTimeout(function(){inp.focus();},300);
+    function tryPW(){
+      var v=inp.value.trim();
+      if(v===PASS){sessionStorage.setItem('root26',PASS);ov.style.display='none';boot();}
+      else{
+        var e=document.getElementById('pw-error');
+        e.style.display='block';inp.value='';inp.focus();
+        setTimeout(function(){e.style.display='none';},2000);
+      }
+    }
+  }
+
+  function boot(){
+    document.getElementById('app').style.display='flex';
+    for(var i=1;i<=TOTAL;i++){
+      var s=document.getElementById('pg'+i);
+      if(s)s.style.transform='translateX(100%)';
+    }
+    show(1);
+    document.getElementById('btn-home').addEventListener('click',function(){go(1);});
+    document.getElementById('btn-prev').addEventListener('click',function(){go(cur-1);});
+    document.getElementById('btn-next').addEventListener('click',function(){go(cur+1);});
+    document.querySelectorAll('.tb-ch').forEach(function(b){
+      b.addEventListener('click',function(){go(parseInt(b.dataset.n));});
+    });
+    var stage=document.getElementById('stage');
+    var sx=0,sy=0;
+    stage.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+    stage.addEventListener('touchend',function(e){
+      var dx=e.changedTouches[0].clientX-sx;
+      var dy=e.changedTouches[0].clientY-sy;
+      if(Math.abs(dx)>Math.abs(dy)*1.3&&Math.abs(dx)>35){
+        if(dx<0)go(cur+1);else go(cur-1);
+      }
+    },{passive:true});
+    document.addEventListener('keydown',function(e){
+      if(e.target.tagName==='INPUT')return;
+      if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();go(cur+1);}
+      if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();go(cur-1);}
+    });
+  }
+
+  function show(n){
+    for(var i=1;i<=TOTAL;i++){
+      var s=document.getElementById('pg'+i);
+      if(s){s.style.transition='none';s.style.transform='translateX(100%)';}
+    }
+    var el=document.getElementById('pg'+n);
+    if(el){el.style.transition='none';el.style.transform='translateX(0)';}
+    cur=n;updateUI();
+  }
+
+  function go(n){
+    if(n<1||n>TOTAL)return;
+    var prev=document.getElementById('pg'+cur);
+    var next=document.getElementById('pg'+n);
+    if(!prev||!next)return;
+    var dir=n>cur?1:-1;
+    prev.style.transition='none';prev.style.transform='translateX(0)';
+    next.style.transition='none';next.style.transform='translateX('+(dir*100)+'%)';
+    next.getBoundingClientRect();
+    prev.style.transition='transform .28s cubic-bezier(.4,0,.2,1)';
+    next.style.transition='transform .28s cubic-bezier(.4,0,.2,1)';
+    prev.style.transform='translateX('+(-dir*100)+'%)';
+    next.style.transform='translateX(0)';
+    next.scrollTop=0;
+    cur=n;updateUI();
+  }
+
+  function updateUI(){
+    document.getElementById('slide-info').textContent=String(cur).padStart(2,'0')+' / '+TOTAL;
+    document.getElementById('pbar').style.width=((cur/TOTAL)*100)+'%';
+    var tgts=[1,3,9,17,25,34,43,TOTAL+1];
+    document.querySelectorAll('.tb-ch').forEach(function(b,i){
+      b.classList.toggle('on',cur>=tgts[i]&&cur<tgts[i+1]);
+    });
+  }
+
+  window.chk=function(el,correct,qid){
+    if(answered[qid])return;
+    answered[qid]=true;total_q++;
+    var block=el.closest('.r-qblock');
+    if(correct){score++;el.classList.add('ok');}
+    else{
+      el.classList.add('no');
+      block.querySelectorAll('.r-opt').forEach(function(o){
+        if((o.getAttribute('onclick')||'').indexOf('true,')>=0)o.classList.add('ok');
+      });
+    }
+    block.querySelectorAll('.r-opt').forEach(function(o){
+      if(!o.classList.contains('ok')&&!o.classList.contains('no'))o.classList.add('dim');
+    });
+    var exp=document.getElementById(qid);
+    if(exp)exp.classList.add('show');
+    document.getElementById('sc').textContent=score;
+    document.getElementById('st').textContent=total_q;
+  };
+
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',initPW);
+  }else{initPW();}
+})();
+</script>
+</body>
+</html>
